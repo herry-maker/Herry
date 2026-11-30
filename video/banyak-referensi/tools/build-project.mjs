@@ -33,6 +33,17 @@ function tapKeys(t0, t1, y, amp = 8, period = 0.9) { const k = []; let t = t0, u
 const tap = (layer, reason, t0, t1, amp) => mv(layer, 'prop', reason, tapKeys(t0, t1, layer.y, amp));
 function swingKeys(t0, t1, period, amp = 0.42) { const k = []; let t = t0, s = 1; while (t <= t1 + 1e-9) { k.push({t: +t.toFixed(2), angle: +(Math.PI + s * amp).toFixed(3)}); s = -s; t += period / 2; } return k; }
 const metronome = (x, y, w, t0, t1, period) => [img('metronome-body', x, y, w), mv(img('metronome-arm', x + w * .5 + 4, y + w * 1.2, 9), 'prop', 'Lengan metronom berayun menandai tempo', swingKeys(t0, t1, period))];
+// Phase-continuous metronome for a shot that spans real seconds [a, b] and is scaled by f (plan t = (real - a) / f):
+// the arm follows one global swing schedule (a flip every `half` real seconds), so consecutive shots that each call
+// this keep the same angle across the cut and the arm never stalls before the first key or after the last one.
+const metronomeContinuous = (x, y, w, a, b, f, half = 0.75, amp = 0.42) => {
+  const flipAngle = k => +(Math.PI + (k % 2 === 0 ? amp : -amp)).toFixed(3);
+  const angleAt = real => { const k = Math.floor(real / half), frac = (real - k * half) / half; return +(flipAngle(k) + (flipAngle(k + 1) - flipAngle(k)) * frac).toFixed(3); };
+  const keys = [{t: 0, angle: angleAt(a)}];
+  for (let k = Math.floor(a / half) + 1; k * half < b - 1e-6; k++) keys.push({t: +((k * half - a) / f).toFixed(3), angle: flipAngle(k)});
+  keys.push({t: +((b - a) / f - 0.002).toFixed(3), angle: angleAt(b)}); // stay strictly inside the shot span (float end-start can undershoot the rounded dur)
+  return [img('metronome-body', x, y, w), mv(img('metronome-arm', x + w * .5 + 4, y + w * 1.2, 9), 'prop', 'Lengan metronom berayun menandai tempo', keys)];
+};
 // writing pencil: moves along a row (x0→x1) between t0 and t1, then lifts a little
 const write = (x0, x1, y, t0, t1, reason = 'Pensil Vidka menulis') => mv(img('pencil', x0, y, 90), 'prop', reason, [{t: t0, x: x0, y}, {t: t1, x: x1, y}, {t: +(t1 + 0.4).toFixed(2), x: x1 + 30, y: y - 40}]);
 // a hold needs motion too: the pencil rests at (x,y) and taps gently for the whole hold plan
@@ -74,22 +85,26 @@ const frontPage = (reveal = false) => {
     txt('Dr. Herry Rizal Djahwasi (Sultan Idris Education University)', 250, FP_TOP + 273, 27, {color: NAVY, w: 1000, ...at(4.4)}),
   ];
 };
+// Real timing of this scene (talk 2.4s against a 10s plan, hold ~12.6s against a 5s plan): the metronome's keys are laid on the
+// real timeline so its swing is phase-continuous across the three shots instead of restarting (and stalling) at every cut.
+const SC0 = TIMING.scenes[0], SC0_TALK = SC0.talk_end - SC0.start, SC0_HOLD = SC0.end - SC0.talk_end, SC0_FT = SC0_TALK / TALK, SC0_FH = SC0_HOLD / HOLDP;
+const SC0_H1_END = SC0_TALK + 3 * SC0_FH; // hold shot 1 is 3 of the 5 hold plan-seconds
 scenes.push({talk: [
   {dur: 10, layers: [
     ...frontPage(true),
-    draw(underline(380, FP_TOP + 135, 520, {color: YELLOW}), 'information', 'Garis pemisah judul kelas muncul', 1.8, 2.6),
-    ...metronome(80, 540, 70, 0.2, 9.8, 6.4), // talk's real duration is far shorter than its 10s plan budget (fT~0.24), so this shot uses a ~10x longer plan-period to keep the same real-world tick rate as the hold shots below
+    draw(underline(362, FP_TOP + 135, 370, {color: YELLOW}), 'information', 'Garis pemisah judul kelas muncul', 1.8, 2.6),
+    ...metronomeContinuous(80, 540, 70, 0, SC0_TALK, SC0_FT),
   ]},
 ], hold: [
   {dur: 3, layers: [ // front page held: logos, class, instructors
-    ...frontPage(), underline(380, FP_TOP + 135, 520, {color: YELLOW}),
-    ...metronome(80, 540, 70, 0.1, 2.9, 0.6),
+    ...frontPage(), underline(362, FP_TOP + 135, 370, {color: YELLOW}),
+    ...metronomeContinuous(80, 540, 70, SC0_TALK, SC0_H1_END, SC0_FH),
   ]},
   {dur: 2, layers: [ // episode title
     txt('Story 2', 300, 220, 90, {bold: true, w: 700}),
     txt('Research Journey', 300, 340, 56, {color: GRAY, w: 700, from: 0.3}),
     draw(underline(300, 410, 500, {color: YELLOW}), 'information', 'Garis bawah judul episode muncul', 0.5, 1.1),
-    ...metronome(950, 460, 90, 0.1, 1.9, 0.6),
+    ...metronomeContinuous(950, 460, 90, SC0_H1_END, SC0_TALK + SC0_HOLD, SC0_FH),
   ]},
 ], sfx: [[0.4, 'chime', .05, 'talk'], [0.5, 'tap', .04, 'hold'], [1.1, 'tap', .04, 'hold'], [1.7, 'tap', .04, 'hold'], [3.1, 'chime', .05, 'hold']]});
 
