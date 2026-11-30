@@ -13,7 +13,7 @@ export const SCENE_MIN = 15; // a scene never runs shorter than its planned 15 s
 export const SCENES = [
   {title: 'Pembuka', lines: [
     {role: 'Ardipal', tts: 'Selamat datang di kisah kedua kita.', cues: ['Ardipal: Selamat datang', 'di kisah kedua kita.']},
-  ], hold: {kind: 'text', text: 'Story 2: Research Journey'}},
+  ], hold: {kind: 'text', text: 'Halaman depan: Methodology Class, Universitas Negeri Padang (Pengajar: Prof. Ardipal; Dr. Herry Rizal Djahwasi) — lalu judul episode Story 2: Research Journey'}},
   {title: 'Kebingungan awal', lines: [
     {role: 'Vidka', tts: 'Saya mencari bacaan tentang tempo kelompok kami, tetapi malah bingung memilih.', cues: ['Vidka: Saya mencari bacaan tentang', 'tempo kelompok kami,', 'tetapi malah bingung memilih.']},
     {role: 'Herry', tts: 'Buka lagi catatanmu. Apa yang ingin kamu pahami?', cues: ['Herry: Buka lagi catatanmu.', 'Apa yang ingin kamu pahami?']},

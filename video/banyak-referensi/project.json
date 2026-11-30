@@ -24,7 +24,7 @@
     "phase": "hold",
     "shot": 1,
     "start": 2.36,
-    "end": 11.21,
+    "end": 9.94,
     "scale": 2.528
    },
    {
@@ -32,7 +32,7 @@
     "title": "Pembuka",
     "phase": "hold",
     "shot": 2,
-    "start": 11.21,
+    "start": 9.94,
     "end": 15,
     "scale": 2.528
    },
@@ -776,41 +776,73 @@
    "layers": [
     {
      "type": "text",
-     "text": "Story 2",
-     "x": 300,
-     "y": 220,
-     "size": 90,
-     "w": 700,
-     "bold": true
+     "text": "Methodology Class",
+     "x": 360,
+     "y": 170,
+     "size": 60,
+     "w": 800,
+     "bold": true,
+     "from": 0.094
     },
     {
      "type": "text",
-     "text": "Research Journey",
-     "x": 300,
-     "y": 340,
-     "size": 56,
-     "w": 700,
-     "color": "#6b7280",
-     "from": 0.472
+     "text": "Universitas Negeri Padang",
+     "x": 365,
+     "y": 250,
+     "size": 40,
+     "w": 800,
+     "color": "#1F3A5F",
+     "from": 0.283
+    },
+    {
+     "type": "text",
+     "text": "Pengajar:",
+     "x": 250,
+     "y": 350,
+     "size": 26,
+     "w": 900,
+     "color": "#EC4338",
+     "bold": true,
+     "from": 0.707
+    },
+    {
+     "type": "text",
+     "text": "Prof. Ardipal (Universitas Negeri Padang)",
+     "x": 250,
+     "y": 395,
+     "size": 27,
+     "w": 1000,
+     "color": "#1F3A5F",
+     "from": 0.849
+    },
+    {
+     "type": "text",
+     "text": "Dr. Herry Rizal Djahwasi (Sultan Idris Education University)",
+     "x": 250,
+     "y": 443,
+     "size": 27,
+     "w": 1000,
+     "color": "#1F3A5F",
+     "from": 1.038
     },
     {
      "type": "underline",
-     "x": 300,
-     "y": 410,
-     "w": 500,
+     "x": 380,
+     "y": 305,
+     "w": 520,
      "color": "#F6D34A",
      "id": "information-1",
      "motion": {
       "role": "information",
-      "reason": "Garis bawah judul muncul"
+      "reason": "Garis pemisah judul kelas muncul"
      },
      "keys": [
       {
-       "t": 0.707,
+       "t": 0.424,
        "progress": 0
       },
       {
-       "t": 0.943,
+       "t": 0.613,
        "progress": 1
       }
      ]
@@ -818,15 +850,15 @@
     {
      "type": "image",
      "path": "art/metronome-body.png",
-     "x": 950,
-     "y": 460,
-     "w": 90
+     "x": 80,
+     "y": 540,
+     "w": 70
     },
     {
      "type": "image",
      "path": "art/metronome-arm.png",
-     "x": 999,
-     "y": 568,
+     "x": 119,
+     "y": 624,
      "w": 9,
      "id": "prop-2",
      "motion": {
@@ -856,45 +888,73 @@
   },
   {
    "start": 2.358,
-   "end": 11.207,
+   "end": 9.943,
    "layers": [
     {
      "type": "text",
-     "text": "Story 2",
-     "x": 300,
-     "y": 220,
-     "size": 90,
-     "w": 700,
+     "text": "Methodology Class",
+     "x": 360,
+     "y": 170,
+     "size": 60,
+     "w": 800,
      "bold": true
     },
     {
      "type": "text",
-     "text": "Research Journey",
-     "x": 300,
-     "y": 340,
-     "size": 56,
-     "w": 700,
-     "color": "#6b7280"
+     "text": "Universitas Negeri Padang",
+     "x": 365,
+     "y": 250,
+     "size": 40,
+     "w": 800,
+     "color": "#1F3A5F"
+    },
+    {
+     "type": "text",
+     "text": "Pengajar:",
+     "x": 250,
+     "y": 350,
+     "size": 26,
+     "w": 900,
+     "color": "#EC4338",
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Prof. Ardipal (Universitas Negeri Padang)",
+     "x": 250,
+     "y": 395,
+     "size": 27,
+     "w": 1000,
+     "color": "#1F3A5F"
+    },
+    {
+     "type": "text",
+     "text": "Dr. Herry Rizal Djahwasi (Sultan Idris Education University)",
+     "x": 250,
+     "y": 443,
+     "size": 27,
+     "w": 1000,
+     "color": "#1F3A5F"
     },
     {
      "type": "underline",
-     "x": 300,
-     "y": 410,
-     "w": 500,
+     "x": 380,
+     "y": 305,
+     "w": 520,
      "color": "#F6D34A"
     },
     {
      "type": "image",
      "path": "art/metronome-body.png",
-     "x": 950,
-     "y": 460,
-     "w": 90
+     "x": 80,
+     "y": 540,
+     "w": 70
     },
     {
      "type": "image",
      "path": "art/metronome-arm.png",
-     "x": 999,
-     "y": 568,
+     "x": 119,
+     "y": 624,
      "w": 9,
      "id": "prop-3",
      "motion": {
@@ -941,21 +1001,13 @@
       {
        "t": 7.08,
        "angle": 2.722
-      },
-      {
-       "t": 7.838,
-       "angle": 3.562
-      },
-      {
-       "t": 8.597,
-       "angle": 2.722
       }
      ]
     }
    ]
   },
   {
-   "start": 11.207,
+   "start": 9.943,
    "end": 15,
    "layers": [
     {
@@ -965,8 +1017,7 @@
      "y": 220,
      "size": 90,
      "w": 700,
-     "bold": true,
-     "to": 3.034
+     "bold": true
     },
     {
      "type": "text",
@@ -976,7 +1027,7 @@
      "size": 56,
      "w": 700,
      "color": "#6b7280",
-     "to": 3.034
+     "from": 0.759
     },
     {
      "type": "underline",
@@ -987,16 +1038,16 @@
      "id": "information-4",
      "motion": {
       "role": "information",
-      "reason": "Garis bawah menyusut sebelum cerita dimulai"
+      "reason": "Garis bawah judul episode muncul"
      },
      "keys": [
       {
-       "t": 0,
-       "w": 500
+       "t": 1.264,
+       "progress": 0
       },
       {
-       "t": 3.034,
-       "w": 60
+       "t": 2.781,
+       "progress": 1
       }
      ]
     },
@@ -1037,6 +1088,14 @@
       },
       {
        "t": 3.287,
+       "angle": 3.562
+      },
+      {
+       "t": 4.045,
+       "angle": 2.722
+      },
+      {
+       "t": 4.804,
        "angle": 3.562
       }
      ]
@@ -7724,6 +7783,11 @@
    "time": 6.656,
    "kind": "tap",
    "gain": 0.04
+  },
+  {
+   "time": 10.196,
+   "kind": "chime",
+   "gain": 0.05
   },
   {
    "time": 15.272,

@@ -58,27 +58,40 @@ const taskCard = (title, l1, l2) => [
 ];
 
 const scenes = [];
-// 0. Pembuka (A: selamat datang di kisah kedua kita)
+// 0. Pembuka: halaman depan kelas (logo, mata kuliah, pengajar), lalu judul episode (A: selamat datang di kisah kedua kita)
+// Institution logos are drawn only when the files exist in art/ (logo-unp.png, logo-upsi.png); drop them in and rebuild.
+const LOGOS = [['logo-unp', 440], ['logo-upsi', 710]].filter(([name]) => fs.existsSync(path.join(HERE, '..', 'art', `${name}.png`)));
+const hasLogos = LOGOS.length > 0;
+const FP_TOP = hasLogos ? 215 : 170; // without logos, lift the text block so the card stays balanced
+const frontPage = (reveal = false) => {
+  const at = t => (reveal ? {from: t} : {});
+  return [
+    ...LOGOS.map(([name, x]) => img(name, x, 48, 130)),
+    txt('Methodology Class', 360, FP_TOP, 60, {bold: true, w: 800, ...at(0.4)}),
+    txt('Universitas Negeri Padang', 365, FP_TOP + 80, 40, {color: NAVY, w: 800, ...at(1.2)}),
+    txt('Pengajar:', 250, FP_TOP + 180, 26, {color: RED, bold: true, w: 900, ...at(3.0)}),
+    txt('Prof. Ardipal (Universitas Negeri Padang)', 250, FP_TOP + 225, 27, {color: NAVY, w: 1000, ...at(3.6)}),
+    txt('Dr. Herry Rizal Djahwasi (Sultan Idris Education University)', 250, FP_TOP + 273, 27, {color: NAVY, w: 1000, ...at(4.4)}),
+  ];
+};
 scenes.push({talk: [
   {dur: 10, layers: [
-    txt('Story 2', 300, 220, 90, {bold: true, w: 700}),
-    txt('Research Journey', 300, 340, 56, {color: GRAY, w: 700, from: 2.0}),
-    draw(underline(300, 410, 500, {color: YELLOW}), 'information', 'Garis bawah judul muncul', 3.0, 4.0),
-    ...metronome(950, 460, 90, 0.2, 9.8, 6.4), // talk's real duration is far shorter than its 10s plan budget (fT~0.24), so this shot uses a ~10x longer plan-period to keep the same real-world tick rate as the hold shots below
+    ...frontPage(true),
+    draw(underline(380, FP_TOP + 135, 520, {color: YELLOW}), 'information', 'Garis pemisah judul kelas muncul', 1.8, 2.6),
+    ...metronome(80, 540, 70, 0.2, 9.8, 6.4), // talk's real duration is far shorter than its 10s plan budget (fT~0.24), so this shot uses a ~10x longer plan-period to keep the same real-world tick rate as the hold shots below
   ]},
 ], hold: [
-  {dur: 3.5, layers: [
-    txt('Story 2', 300, 220, 90, {bold: true, w: 700}), txt('Research Journey', 300, 340, 56, {color: GRAY, w: 700}),
-    underline(300, 410, 500, {color: YELLOW}),
-    ...metronome(950, 460, 90, 0.1, 3.4, 0.6),
+  {dur: 3, layers: [ // front page held: logos, class, instructors
+    ...frontPage(), underline(380, FP_TOP + 135, 520, {color: YELLOW}),
+    ...metronome(80, 540, 70, 0.1, 2.9, 0.6),
   ]},
-  {dur: 1.5, layers: [
-    txt('Story 2', 300, 220, 90, {bold: true, w: 700, to: 1.2}),
-    txt('Research Journey', 300, 340, 56, {color: GRAY, w: 700, to: 1.2}),
-    mv(underline(300, 410, 500, {color: YELLOW}), 'information', 'Garis bawah menyusut sebelum cerita dimulai', [{t: 0, w: 500}, {t: 1.2, w: 60}]),
-    ...metronome(950, 460, 90, 0.1, 1.4, 0.6),
+  {dur: 2, layers: [ // episode title
+    txt('Story 2', 300, 220, 90, {bold: true, w: 700}),
+    txt('Research Journey', 300, 340, 56, {color: GRAY, w: 700, from: 0.3}),
+    draw(underline(300, 410, 500, {color: YELLOW}), 'information', 'Garis bawah judul episode muncul', 0.5, 1.1),
+    ...metronome(950, 460, 90, 0.1, 1.9, 0.6),
   ]},
-], sfx: [[0.4, 'chime', .05, 'talk'], [0.5, 'tap', .04, 'hold'], [1.1, 'tap', .04, 'hold'], [1.7, 'tap', .04, 'hold']]});
+], sfx: [[0.4, 'chime', .05, 'talk'], [0.5, 'tap', .04, 'hold'], [1.1, 'tap', .04, 'hold'], [1.7, 'tap', .04, 'hold'], [3.1, 'chime', .05, 'hold']]});
 
 // 1. Kebingungan awal  (V: artikel banyak, bingung memilih | H: buka catatanmu, apa yang ingin kamu pahami?)
 scenes.push({talk: [
