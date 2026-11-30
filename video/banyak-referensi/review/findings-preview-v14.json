@@ -1,0 +1,1885 @@
+{
+ "reviewer": {
+  "id": "independent-reviewer-agent-r14-metronome-continuity",
+  "kind": "agent",
+  "method": "Independent round-14 pass over output/preview.mp4 after the author made the front-page metronome arm phase-continuous across shots 0-2 (commit 5d31124; project.json on disk is byte-identical to HEAD, and HEAD vs HEAD~1 differs only in shots[0..2] -- shots 3-13, captions, sfx, music unchanged). Trusted nothing from the task description. Provenance: `sha256sum output/preview.mp4` = fd4d3140011b2e88378493844678f5df4e41a4ef2f346e6239b1187b5469f115 = evidence.json output_sha256 (verified); ffprobe 1280x720, 30 fps, 1800 frames, 60.000 s, h264 + AAC; reference b1-ryan-v4 at its evidence path re-hashed = 111c241a836a0c26b27df2cbff3ba5697b97460dbb873b68dd2f6eda2383b3fc (matches); all 102 path+sha256 records in evidence.json re-hashed (0 mismatches) and all 42 shot-N-{start,mid,end}.png re-extracted with ffmpeg select=eq(n,frame_index) and found sha256-identical to the files on disk and to evidence.json (0 of 42 differ), so every still I viewed is provably from this render. Decoded frames 0-460 to PNG and measured with numpy: per-frame metronome-arm centroid x (dark pixels minus the per-shot median body mask; crop x50-170,y520-640 for shots 0-1, x920-1080,y440-600 for shot 2), extrema, holds (runs of |dx|<0.3 px for >=4 frames), max per-frame step; mean |delta| of consecutive frames 67-74, 295-302 and 446-453; pixel-diff counts and bboxes for 69->70, 70->71, 71->72 and 297->298; ffprobe pict_type (I-frames at 0, 71, 298, 450); yellow/dark/navy/red bounding boxes on frames 35, 100, 298, 299, 374, 449 and underline growth on frames 336-400; caption first/last frames (12 and 115). Viewed 1-frame crop tiles of frames 62-81, 290-298, 299-309, 442-449, full-frame tiles of 68-73 and 296-301/447-452, and full frames 35 and 400. Shots 3-13: viewed all 33 stills as per-shot start/mid/end sheets and compared them against the v13 observations, which still describe them exactly; those entries are carried forward verbatim with a re-check note. Audio: volumedetect per shot (0-2.358, 2.358-9.943, 9.943-15.0), 100 ms max-volume windows over 0-15 s, silencedetect at -30 dB/0.2 s and -45 dB/0.3 s over 0-15 s, ebur128 full file, and output/preview.srt cue 1 against the measured speech onset. Result: the v13 blocking arm pop/hold at 2.358 s is gone (frame 70 x=100.9 -> frame 71 x=101.5, a 0.6 px step in the same direction as its neighbours; no hold anywhere in 0-15 s); no blocking issues remain."
+ },
+ "full_playback": {
+  "viewed_ranges": [
+   {
+    "start": 0,
+    "end": 60
+   }
+  ],
+  "observations": [
+   {
+    "time": 2.367,
+    "detail": "v13 blocker confirmed FIXED by measurement: arm centroid x per frame 65:97.9 66:97.1 67:96.7 (left extreme) 68:97.0 69:98.9 70:100.9 | cut | 71:101.5 72:101.9 73:102.6 74:103.7 75:105.1 76:106.8 ... 89:132.5 (right extreme at frame 90). The step across the cut (0.6 px) is smaller than the steps either side of it (2.0 px at 69->70, 0.4 px at 71->72), and the 1-frame crop tile of frames 62-81 shows one uninterrupted swing from left to right through the cut. Mean |delta| at 70->71 is 0.186 (I-frame at 71 plus arm motion) against 0.018-0.069 for neighbours; the 282 pixels that differ by >24 are scattered encoder noise over the text block plus the arm, not a content change."
+   },
+   {
+    "time": 0.5,
+    "detail": "Front page as rendered (frame 35, identical geometry on 100 and 298): 'Methodology Class' bold black x362-731,y179-234; 'Universitas Negeri Padang' navy x370-719,y255-289; yellow divider now x360-733,y300-309 (was x378-901 in v13) i.e. 2 px wider than the heading on each side, sitting squarely under the heading pair; red 'Pengajar:' x252-333,y354-376; navy credits x253-809,y398-471; metronome ink x87-142,y529-632; caption 'Selamat datang di kisah kedua kita.' x359-919,y647-680 on frames 12-115 (0.400-3.833 s, last frame 3.833, matching srt cue 1 0.400-3.858). Everything is inside the frame with >=252 px left and >=360 px right margins."
+   },
+   {
+    "time": 9.6,
+    "detail": "No stalls anywhere in 0-15 s: the arm-centroid trace has zero holds of >=4 frames (|dx|<0.3) and its extrema fall on frames 1,23,46,67,90,113,135,158,180,202,225,247,270,292 (shots 0-1) and 315,337,360,382,405,427 (shot 2) -- half-periods of 22-23 frames = 0.73-0.77 s throughout, one flip every ~0.75 s as authored. The 292->315 half-period spans the 9.943 s cut (frame 298 x=105.8 moving right, frame 299 x=986.0 = 105.8 + the 880 px pivot shift from x119 to x999, moving right), so phase is continuous through the page change as well; at the 15.0 s cut the arm is 0.2 px short of its right extreme on frame 449 (x=1012.1 vs 1012.3) with no hold before it. v13's frozen stretches (frames 283-298, 299-308, 442-449) no longer exist."
+   },
+   {
+    "time": 9.943,
+    "detail": "All three cuts are clean single-frame hard cuts: mean |delta| 0.186 at 70->71 (identical pages, only the arm and I-frame noise), 4.225 at 298->299 (0.036 after), 12.431 at 449->450 (0.031 before, 0.006 after); full-frame tiles of 296-301 and 447-452 show no blend, ghost or half-drawn layer on either side. The slightly raised 297->298 delta (0.431) is requantisation at the I-frame on 298 (16,697 pixels differ by >8 spread over the whole text block, none by content) and is invisible at playback."
+   },
+   {
+    "time": 12.5,
+    "detail": "Episode title: 'Story 2' x311-538,y232-316 from frame 299; 'Research Journey' grey x305-631,y349-397 from 10.702 s; underline grows x298-350 (11.5 s) -> 569 (12.0) -> 763 (12.467) -> 801 (12.733 s) and holds x298-801,y406-413 thereafter (full w=500), so it overshoots the subtitle's right end by 170 px, same geometry family as the approved v12 title; metronome lower-right ink x959-1033,y464-579; no caption, matching the srt gap 3.858-15.000."
+   },
+   {
+    "time": 39.4,
+    "detail": "Shots 3-13: project.json shots[3..48] are byte-identical between HEAD~1 and HEAD, the plan ranges are unchanged, and all 33 of their evidence stills re-extract to identical sha256; each start/mid/end sheet was viewed and matches the v13 descriptions (article fan + sliding sheet, Vidka sigh/turn, desk two-hander with pointer and red frame, notebook writing + aha, laptop 'musik' / 'terlalu luas', zoomed search box with filter chips, Tugas card + check, 'artikel terkenal' desk, sticky-note pair, highlighter sweeps + red 'Peserta'). Their v13 entries are carried forward verbatim."
+   },
+   {
+    "time": 59.5,
+    "detail": "Audio unchanged from v13's file: full-file ebur128 I = -20.9 LUFS, LRA 18.0 LU, true peak -1.8 dBFS; volumedetect shot-0 mean/max -21.4/-4.0 dB, shot-1 -35.0/-21.7 dB, shot-2 -35.4/-20.7 dB; silencedetect -45 dB/0.3 s finds no gap in 0-15 s. 100 ms peak windows: chime at 0.0-0.2 s (-20.6 dB, sfx 0.094 s), speech -4.0 to -13 dB from 0.5 to 2.2 s, bed swell -21.7 dB at 3.0 s, taps at 3.6 s (-24.2), 5.1 s (-26.8) and 6.6 s (-27.3), chime at 10.1-10.2 s (-23.9/-25.0), narration resumes at 15.0 s (-13.3 dB in the 15.0 window)."
+   }
+  ]
+ },
+ "baseline": [
+  {
+   "reference_id": "b1-ryan-v4",
+   "start": 0,
+   "end": 21.3,
+   "observations": [
+    {
+     "time": 0.5,
+     "detail": "Reference path from evidence.json references[0] re-hashed this round: sha256 111c241a836a0c26b27df2cbff3ba5697b97460dbb873b68dd2f6eda2383b3fc, equal to the recorded value; duration 21.3 s with audio, unchanged from every prior pass."
+    },
+    {
+     "time": 15,
+     "detail": "Reference's props-only beat (~15-18 s) is the closest analogue to scene 1's metronome: a small secondary prop keeping one steady pace in empty canvas and never popping or stalling at a cut. This round the sample now meets that convention -- the arm's centroid is continuous to within 0.6 px across the 2.358 s cut, continuous in phase across the 9.943 s page change, and has no hold longer than one frame in 0-15 s."
+    },
+    {
+     "time": 19.5,
+     "detail": "Reference's held-reaction and writing/underline beats (~19.5-21.3 s) remain the closest analogues for shot-7's notebook-writing-then-aha-zoom beat; that carried-forward comparison still holds on the re-viewed shot-7 stills."
+    }
+   ]
+  }
+ ],
+ "blocking_issues": [],
+ "shots": {
+  "shot-0": {
+   "drawing_character": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 0.0,
+      "phase": "start",
+      "detail": "Frame 0 (re-extracted; sha256 identical to evidence shot-0-start.png 7cf61e4b...): off-white grid-paper canvas carrying only the metronome body (art/metronome-body.png at x80,y540,w70) with its arm at its right extreme (centroid x=132.5 on frame 1); no text yet (first text layer 'Methodology Class' has from=0.094) and no character -- a pure institutional front page. The top band y0-178 is empty in every frame of shots 0-2 (logos intentionally absent)."
+     },
+     {
+      "time": 1.167,
+      "phase": "mid",
+      "detail": "Frame 35 (= evidence shot-0-mid.png, viewed full size): 'Methodology Class' bold black bbox x362-731,y179-234; 'Universitas Negeri Padang' navy #1F3A5F x370-719,y255-289; yellow #F6D34A divider fully drawn x360-733,y300-309; red #EC4338 bold 'Pengajar:' x252-333,y354-376; navy credits 'Prof. Ardipal (Universitas Negeri Padang)' and 'Dr. Herry Rizal Djahwasi (Sultan Idris Education University)' spanning x253-809,y398-471; metronome ink x87-142,y529-632. Handwritten face renders cleanly at every size; no broken glyphs or halos."
+     },
+     {
+      "time": 2.333,
+      "phase": "end",
+      "detail": "Frame 70 (= evidence shot-0-end.png, sha verified by fresh extraction): page fully settled; arm centroid x=100.9, three frames past its left extreme (frame 67, x=96.7) and already swinging right. Nothing clipped: right-most ink is the credit line's end at x=809, lowest ink above the caption is the metronome base at y=632."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0.5,
+     "end": 3,
+     "detail": "Reference opens directly on a drawn character; this front page is a typographic card with one small prop, judged on internal cleanliness (sharp line art, consistent palette, no clipping), which it meets."
+    }
+   },
+   "semantic_acting": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 0.47,
+      "phase": "start",
+      "detail": "Build order follows reading order top-down: title from 0.094 s, institution line from 0.283 s, divider draws left-to-right 0.424-0.613 s, red 'Pengajar:' from 0.707 s, instructor 1 from 0.849 s, instructor 2 from 1.038 s (project.json shots[0] from= values, consistent with frame 35 showing the second credit still completing). Each reveal introduces one new piece of information."
+     },
+     {
+      "time": 0.8,
+      "phase": "mid",
+      "detail": "Metronome arm swings steadily through the whole shot: extrema at frames 1 (right, x=132.5), 23, 46 and 67 (left, x=96.7), half-periods 22-23 frames = 0.73-0.77 s, per-frame centroid step <=2.7 px, no hold; this matches the rewritten prop-2 keys (t=0/0.75/1.5/2.25 alternating 3.562/2.722, plus an exit key t=2.358 angle 2.843). The prop reads as 'keeping time' under the welcome line."
+     },
+     {
+      "time": 1.2,
+      "phase": "mid",
+      "detail": "Caption 'Selamat datang di kisah kedua kita.' (preview.srt cue 1, 0.400-3.858) is on screen from frame 12 (0.400 s) and matches the spoken line; the page is the 'who is teaching' card and the voice is the welcome, so text and audio are complementary."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 16.5,
+     "detail": "Reference's props-only beat plants a small steady prop in empty canvas; the metronome here plays the same role at a constant tempo for the shot's full duration."
+    }
+   },
+   "contact_continuity": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 1.5,
+      "phase": "mid",
+      "detail": "No drift: every text bbox measured on frame 35 is identical on frame 100 and frame 298 of the following hold shot (title x362-731,y179-234; credits x253-809,y398-471; divider x360-733,y300-309); the only things that change after 1.3 s are the arm's rotation about its pivot (x119,y624) and the caption's presence."
+     },
+     {
+      "time": 2.333,
+      "phase": "end",
+      "detail": "Arm motion is continuous to the last frame AND across the boundary: frames 67-70 x=96.7, 97.0, 98.9, 100.9 and shot-1's first frames 71-73 x=101.5, 101.9, 102.6 -- a monotonic rightward swing with no reversal, jump or hold at the cut. The v13 pop (96.6 -> 132.7 in one frame) is gone because prop-2 now exits at angle 2.843 at t=2.358 and prop-3 starts from the same 2.843 at t=0."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 5,
+     "end": 6.5,
+     "detail": "Reference keeps planted props pinned to one spot and continuously animated; the page elements here are pinned with zero positional drift and the prop is continuous."
+    }
+   },
+   "composition_evidence": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 1.2,
+      "phase": "mid",
+      "detail": "Layout (frame 35, identical thereafter): heading block x362-731 / divider x360-733 / credits block x252-809 / metronome x87-142,y529-632 lower-left / caption x359-919,y647-680. Everything is inside 1280x720 with >=360 px of clear right margin; the metronome has a 110 px horizontal gap to the credits' left edge and sits 15 px above the caption's top line, and the two never overlap (caption x>=359, metronome x<=142)."
+     },
+     {
+      "time": 0.6,
+      "phase": "start",
+      "detail": "v13's composition note is resolved: the divider is now x360-733 (project.json underline x362,w370), centred at x=546.5 -- the same centre as the heading pair ('Methodology Class' x362-731 centre 546.5; 'Universitas Negeri Padang' x370-719 centre 544.5) -- so it overshoots the subtitle by 10 px left and 14 px right instead of 8/181 px. Viewed on full frame 35: the rule reads as an underline of the heading pair, not a page-wide rule. The right third of the page (x>910) remains empty by design."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 18,
+     "detail": "Reference's banded layout keeps each element in its own clear zone; this card does too (heading band, credits band, prop corner, caption band), now without the divider imbalance."
+    }
+   },
+   "typography_captions": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 1.2,
+      "phase": "mid",
+      "detail": "Hierarchy holds: 60 px bold black title > 40 px navy institution > 27 px navy credits, with the 26 px red bold 'Pengajar:' as a label; the longest line ends at x=809 (471 px short of the right edge) and its bottom y=471 is 176 px above the caption's top (y=647). Vertical stack: subtitle bottom y=289 / divider y300-309 / label top y=354 / credits y398-471 -- no text touches the divider or another line."
+     },
+     {
+      "time": 0.5,
+      "phase": "start",
+      "detail": "Caption cue 1 'Selamat datang di kisah kedua kita.' is first visible on frame 12 (0.400 s) and last on frame 115 (3.833 s, in shot-1), dark sans at x359-919,y647-680, spelled exactly as project.json captions[0] and preview.srt; it does not collide with the metronome (ink ends at y=632 and x=142)."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0.5,
+     "end": 3,
+     "detail": "Reference uses one clear text tier per beat; this card uses four tiers but keeps them size- and gap-separated, meeting the same legibility standard."
+    }
+   },
+   "timing_pacing": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 1.04,
+      "phase": "mid",
+      "detail": "Six reveals land between 0.094 s and 1.038 s (one every ~0.19 s), then the page holds for the remaining 1.3 s with only the arm moving -- a brisk build that finishes before the welcome line's main phrase ends (speech runs 0.5-2.2 s)."
+     },
+     {
+      "time": 2.35,
+      "phase": "end",
+      "detail": "The internal cut to shot-1 at 2.358 s is frame-exact and invisible: frame 71 is an I-frame of the same page, mean |delta| 70->71 = 0.186 against 0.018-0.069 for neighbouring pairs, no blend frame, and the only moving element continues its swing (see contact_continuity)."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0,
+     "end": 3,
+     "detail": "Reference's roughly one-event-per-second opening cadence is exceeded here (six events in one second) but the events are tiny text fades, so the card still reads calmly."
+    }
+   },
+   "sound": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 0.4,
+      "phase": "start",
+      "detail": "volumedetect 0-2.358 s: mean -21.4 dB, max -4.0 dB. 100 ms peak windows: 0.0-0.2 s -20.8/-20.6 dB (chime sfx at 0.094 s, gain 0.05, over the bed), 0.2-0.4 s -23.7/-27.4 dB, then speech from the 0.5 s window (-4.0 dB) -- the welcome line starts ~0.1 s after the caption appears at 0.400 s. No clipping, no dropout."
+     },
+     {
+      "time": 2.24,
+      "phase": "end",
+      "detail": "silencedetect -30 dB reports silence_start 2.238 s, i.e. speech-level energy from ~0.45 s to 2.24 s (peaks -4 to -13 dBFS, last syllable -5.7 dB in the 2.1 s window), consistent with the 2.09 s welcome clip placed at 0.4 s; the audible line ends ~0.12 s before the shot-0/shot-1 cut. Caption held to 3.858 s, generous but not mistimed since the cue starts with the voice."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0,
+     "end": 5,
+     "detail": "Reference's dialogue sits roughly in the -20 to -24 dB mean band; this shot's narration window is in the same range."
+    }
+   }
+  },
+  "shot-1": {
+   "drawing_character": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 2.367,
+      "phase": "start",
+      "detail": "Frame 71 (= evidence shot-1-start.png, re-extracted, sha identical; also the first I-frame after 0): the same front page as frame 70 -- all text bboxes identical (title x362-731,y179-234; credits x253-809,y398-471; divider x360-733,y300-309); only the arm (now at x=101.5, 0.6 px right of frame 70's 100.9) and I-frame noise differ."
+     },
+     {
+      "time": 6.133,
+      "phase": "mid",
+      "detail": "Frame 184 (= evidence shot-1-mid.png, sha verified): page unchanged, lines crisp; arm mid-swing between the frame-180 right extreme and the frame-202 left extreme."
+     },
+     {
+      "time": 9.933,
+      "phase": "end",
+      "detail": "Frame 298 (= evidence shot-1-end.png, sha verified; an I-frame): page unchanged, no caption; arm at x=105.8 swinging right, 6 frames after its left extreme at frame 292. This is the last front-page frame before the hard cut to the episode title at frame 299."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0.5,
+     "end": 3,
+     "detail": "Reference opens on a character; this is a held typographic card, judged on consistency of its own line art, which is unchanged frame to frame."
+    }
+   },
+   "semantic_acting": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 3.0,
+      "phase": "start",
+      "detail": "The welcome caption continues uninterrupted across the invisible 2.358 s cut until frame 115 (3.833 s); nothing else is staged in this shot, so the page is read as 'the course and its instructors' while the metronome keeps tempo -- one coherent idea."
+     },
+     {
+      "time": 5.14,
+      "phase": "mid",
+      "detail": "Three 'tap' SFX (project.json sfx at 3.622, 5.139, 6.656 s, gain 0.04; audible as -30 dB silence_end events at 4.443->5.141 boundary and 100 ms peaks -24.2/-26.8/-27.3 dB at 3.6/5.1/6.6 s) are spaced 1.517 s apart = one full arm cycle; each lands as the arm passes centre (extrema at frames 90/113, 135/158, 180/202 bracket them). Unchanged sfx entries from the approved build, consistent with the visible tempo."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 16.5,
+     "detail": "Reference's planted prop keeps one pace once introduced; the arm's rate AND phase here are constant and continuous across both cuts."
+    }
+   },
+   "contact_continuity": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 2.367,
+      "phase": "start",
+      "detail": "Frame-stepped the metronome crop (x50-170,y520-640) at 1-frame granularity across the shot-0/shot-1 boundary with the arm centroid traced against a per-shot median body mask: 65:97.9 66:97.1 67:96.7 68:97.0 69:98.9 70:100.9 | 71:101.5 72:101.9 73:102.6 74:103.7 75:105.1 76:106.8 77:109.1 78:111.1 79:113.7 80:116.0 ... 89:132.5 90:132.5. The step across the cut is 0.6 px, in the same direction as the surrounding frames; there is no reversal, no jump (v13 measured 36.1 px) and no hold (v13 measured 8 frames). Visually confirmed on the 62-81 crop tile: one smooth left-to-right swing with the cut undetectable. prop-3's first key is t=0 angle 2.843 = prop-2's exit key, which is why."
+     },
+     {
+      "time": 5.0,
+      "phase": "mid",
+      "detail": "Away from the boundary the swing is smooth and regular: extrema at frames 90, 113, 135, 158, 180, 202, 225, 247, 270, 292 (half-period 22-23 frames = 0.73-0.77 s), per-frame step <=2.7 px, zero holds of >=4 frames anywhere in frames 0-298."
+     },
+     {
+      "time": 9.6,
+      "phase": "end",
+      "detail": "v13's second stall is gone: prop-3's keys now run to t=7.58 (shot length 7.585), so the arm is still moving on the last frames (frames 294-298 x=98.2, 100.2, 102.7, 104.5, 105.8) and shot-2 picks up from the same lean (frame 299 x=986.0 = 105.8 + 880, the pivot's x shift from 119 to 999) and keeps moving (300: 986.7, 301: 987.5 ...). The 292->315 half-period of 23 frames straddles the 9.943 s cut exactly like every other half-period."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 16.5,
+     "detail": "Reference's planted props never pop or stall at a cut; the sample now matches that convention at both the 2.358 s and 9.943 s boundaries."
+    }
+   },
+   "composition_evidence": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 6.1,
+      "phase": "mid",
+      "detail": "Same layout as shot-0 held static: heading x362-731 / divider x360-733 / credits x252-809 (bottom y=471) / metronome x87-142,y529-632. Metronome never collides with text (110 px horizontal gap to the credits, 58 px vertical gap below them); the right third of the frame (x>910) stays empty throughout; the divider now sits under the heading rather than overshooting to x=901."
+     },
+     {
+      "time": 9.9,
+      "phase": "end",
+      "detail": "Frame 298 vs frame 299 (the 9.943 s cut): the whole front page is replaced in a single frame by 'Story 2' + relocated metronome (mean |delta| 4.225 at 298->299, 0.036 at 299->300); the 296-301 full-frame tile shows no bleed of either page into the other."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 18,
+     "detail": "Matches the reference's banded, uncrowded layout convention."
+    }
+   },
+   "typography_captions": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 3.0,
+      "phase": "start",
+      "detail": "Caption still reads 'Selamat datang di kisah kedua kita.' at x359-919,y647-680 through frame 115 (3.833 s) and is absent from frame 116 (3.867 s), matching srt cue 1's 3.858 s end to the nearest frame; the longest credit line ends at x=809 and sits 176 px above the caption band."
+     },
+     {
+      "time": 7.0,
+      "phase": "mid",
+      "detail": "3.858-9.943 s carries no caption, which is correct: preview.srt has no cue between 3.858 and 15.000 and no voice is present; all five text lines remain fully legible at their held sizes (60/40/26/27/27 px)."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0.5,
+     "end": 3,
+     "detail": "Reference's text stays legible for its whole hold; same here."
+    }
+   },
+   "timing_pacing": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 6.5,
+      "phase": "mid",
+      "detail": "After the caption leaves at 3.858 s the page holds 6.085 s with the swinging arm as the only motion; a long, deliberately quiet credits hold (no narration authored between 3.858 and 15.0 s), and the arm now moves on every single frame of it (max hold 0 frames), keeping it under the 2.5 s main-picture-freeze threshold with no exception."
+     },
+     {
+      "time": 9.943,
+      "phase": "end",
+      "detail": "Cut to shot-2 is frame-exact at frame 299 (9.967 s is the first title frame) with no transitional blend frame."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0,
+     "end": 3,
+     "detail": "Reference holds static compositions for shorter spans; this hold is longer but authored, and is not a freeze while the arm moves."
+    }
+   },
+   "sound": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 3.4,
+      "phase": "start",
+      "detail": "volumedetect 2.358-9.943 s: mean -35.0 dB, max -21.7 dB. No voice after the cut (speech ends 2.24 s); the -21.7 to -26 dB activity at 3.0-3.4 s is a music-bed swell, the 3.6 s window (-24.2 dB) is the 3.622 s tap, and 6-7 s is bed + room tone with the 6.656 s tap at -27.3 dB."
+     },
+     {
+      "time": 8.0,
+      "phase": "mid",
+      "detail": "No dropout: silencedetect at -45 dB (0.3 s) finds no silence anywhere in 0-15 s; -30 dB gaps are 0.2-1.4 s bed troughs between taps and swells (e.g. 6.712-8.090 s), i.e. the bed is continuous through the hold."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0,
+     "end": 5,
+     "detail": "Reference's bed-only passages sit in a similar -35 to -40 dB mean band."
+    }
+   }
+  },
+  "shot-2": {
+   "drawing_character": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 9.967,
+      "phase": "start",
+      "detail": "Frame 299 (= evidence shot-2-start.png, sha verified; I-frame): 'Story 2' bold black bbox x311-538,y232-316 alone on the grid paper with the metronome relocated to lower-right (body x950,y460,w90; ink bbox x959-1030,y464-579); 'Research Journey' and the underline not yet present (from=0.759 / keys 1.264-2.781). No character; clean line art."
+     },
+     {
+      "time": 12.467,
+      "phase": "mid",
+      "detail": "Frame 374 (= evidence shot-2-mid.png, sha verified): 'Research Journey' grey #6b7280 bbox x305-631,y349-397 in place; the yellow underline is at x298-763,y406-413 and still drawing (it reaches its full x298-801 on frame 382, 12.733 s, and holds there -- checked on frames 384, 386, 400 and 449); metronome arm mid-swing."
+     },
+     {
+      "time": 14.967,
+      "phase": "end",
+      "detail": "Frame 449 (= evidence shot-2-end.png, sha verified): identical content to frame 400 apart from arm angle (underline x298-801, subtitle x305-631, title x311-538); arm at x=1012.1, 0.2 px short of its right extreme, still moving (448: 1011.4). Last title frame before the 15.0 s cut to the article pile."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0.5,
+     "end": 3,
+     "detail": "Reference opens on a character; this episode title is typographic, and its line art and lettering are as crisp as the reference's hand-drawn strokes."
+    }
+   },
+   "semantic_acting": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 10.2,
+      "phase": "start",
+      "detail": "A chime SFX (project.json sfx {time:10.196, kind:chime, gain:0.05}; audible as a -30 dB silence_end at 10.196 s and a -23.9 dB 100 ms peak at 10.1 s) lands 0.25 s after the hard cut and punctuates the arrival of the episode title -- motivated and unchanged from v13."
+     },
+     {
+      "time": 10.7,
+      "phase": "mid",
+      "detail": "Staging order title -> subtitle (10.702 s) -> underline draw (11.207-12.733 s) reads as 'episode number, then its name, then emphasis'; the metronome's new lower-right placement is acceptable because the cut is a full page change, and this round the arm arrives already in the lean it left the front page with, so the prop reads as the same metronome carried over."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 16.5,
+     "detail": "Reference's planted prop plus text reveal convention is matched: one prop keeping time, one idea revealed in steps."
+    }
+   },
+   "contact_continuity": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 10.15,
+      "phase": "start",
+      "detail": "No start hold this round: arm centroid (crop x920-1080,y440-600) frames 299-309 = 986.0, 986.7, 987.5, 989.2, 990.8, 992.8, 995.1, 997.2, 999.7, 1002.1, 1004.4 -- moving right from the first frame, reaching the right extreme (1012.3) at frame 315, 23 frames after shot-1's left extreme at frame 292. prop-5's first key is t=0 angle 2.938 = prop-3's exit angle. v13's 10-frame hold on 299-308 no longer exists; confirmed on the 299-309 crop tile."
+     },
+     {
+      "time": 14.8,
+      "phase": "end",
+      "detail": "No end hold either: prop-5's keys now run to t=5.052 (shot length 5.057), and the trace for frames 440-449 is 997.4, 999.7, 1002.0, 1004.1, 1005.9, 1007.8, 1009.2, 1010.5, 1011.4, 1012.1 -- decelerating into the extreme on the cut frame, never flat (v13 measured frames 442-449 frozen). Extrema in this shot: 315, 337, 360, 382, 405, 427 (22-23 frames). Title, subtitle and underline never move; the underline (y406-413) clears the subtitle's descenders (bottom y=397) by 9 px."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 5,
+     "end": 6.5,
+     "detail": "Reference keeps planted props fixed and continuously animated; this shot's prop is fixed in place and continuous from its first frame to its last."
+    }
+   },
+   "composition_evidence": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 12.5,
+      "phase": "mid",
+      "detail": "Title block occupies x298-801,y232-413 (left-set at x~305), metronome x959-1033,y464-579 lower-right: a clean diagonal with nothing clipped and generous margins (298 px left, >=247 px right of the metronome). The fully drawn underline (x298-801, w=500) overshoots 'Research Journey' (ends x=631) by 170 px on the right -- the authored geometry from the approved v12 title, unchanged this round; note v13 quoted the mid-draw width (763) as the full width."
+     },
+     {
+      "time": 15.0,
+      "phase": "end",
+      "detail": "Cut to shot-3 at 15.0 s: frame 449 -> 450 mean |delta| 12.431, 448->449 0.031 and 450->451 0.006; the 447-452 full-frame tile shows the title replaced by the article pile in one frame with no bleed either way (frame 450 is an I-frame)."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 18,
+     "detail": "Matches the reference's uncrowded banded framing."
+    }
+   },
+   "typography_captions": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 12.0,
+      "phase": "mid",
+      "detail": "Two-tier hierarchy (90 px bold black / 56 px grey) is unambiguous and both lines are fully legible on full frame 400; no caption is present anywhere in 9.943-15.0 s, correctly matching preview.srt (next cue starts at 15.000) and the absence of voice."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0.5,
+     "end": 3,
+     "detail": "Reference's single-tier titles are legible at a glance; so are these."
+    }
+   },
+   "timing_pacing": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 11.2,
+      "phase": "mid",
+      "detail": "Within the 5.057 s shot: subtitle at +0.76 s, underline draws over ~1.5 s (11.5 s first visible pixels at x298-350, complete at 12.733 s), then a 2.27 s hold with the arm moving on every frame before the cut -- paced like a conventional title card, no freeze >=2.5 s."
+     },
+     {
+      "time": 14.97,
+      "phase": "end",
+      "detail": "The 15.0 s cut into the story is frame-exact and clean (see composition_evidence), and the arm's last motion step (448->449, 0.7 px) lands on the cut frame rather than a stalled one."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0,
+     "end": 3,
+     "detail": "Reference's one-event-per-second cadence is matched for the first 2.8 s, then a short intentional hold."
+    }
+   },
+   "sound": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 10.196,
+      "phase": "start",
+      "detail": "Chime at 10.196 s rides over the bed: 100 ms peaks -23.9 dB (10.1 s) and -25.0 dB (10.2 s) against -31.5 dB at 10.0 s; another bed swell at 11.2-11.4 s (-20.7 to -22.2 dB)."
+     },
+     {
+      "time": 14.5,
+      "phase": "end",
+      "detail": "volumedetect 9.943-15.0 s: mean -35.4 dB, max -20.7 dB; the 14.6-14.9 s windows rise -26.8 -> -22.7 -> -22.1 -> -25.0 dB (bed) with no gap or click, and the narration enters at 15.0 s (-13.3 dB window). Full-file ebur128: I = -20.9 LUFS, LRA 18.0 LU, true peak -1.8 dBFS, identical to v13's file."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0,
+     "end": 5,
+     "detail": "Reference's bed-only passages sit in the same -35 to -40 dB mean band."
+    }
+   }
+  },
+  "shot-3": {
+   "drawing_character": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 15.1,
+      "phase": "start",
+      "detail": "Five-sheet article fan (art/articles-pile.png, x110,y80,w420) plus a sliding page-a sheet; headline 'Mencari bacaan tempo...' top-right (x620,y90,size60,bold); confirmed on shot-3-start.png -- replaces shot-2-end.png's 'Story 2 / Research Journey' title card cleanly at the 15.0s cut (frames 449/450 re-checked this round; see shot-2.composition_evidence). (re-checked r14 against shot-3-{start,mid,end}.png; unchanged)"
+     },
+     {
+      "time": 16.3,
+      "phase": "mid",
+      "detail": "The pulled page-a sheet has slid from (430,120) toward its resting point near (620,320) per its own keyframes (t=1.269 x=600,y=320; t=1.993 x=620,y=320); confirmed mid-slide on shot-3-mid.png (16.333s)."
+     },
+     {
+      "time": 17.5,
+      "phase": "end",
+      "detail": "A second metronome (art/metronome-body.png at x1090,y370,w100 -- a distinct instance and position from scene 1's lower-left x80,y540 and lower-right x950,y460 instances, consistent with this being a new, separate scene) sits lower-right with a 4-line music staff (x900-1050,y522-555) and 'partitur latihan' label (x900,y568) above the red 'tempo kelompok kami' caption (x1000,y590); all five text/prop groups stay legible and unclipped on shot-3-end.png."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0.5,
+     "end": 3,
+     "detail": "Reference opens with one prop at left and open space at right; this shot's five-element layout (stack, sliding sheet, headline, metronome, staff+label) is denser but stays legible and uncrowded, matching the reference's no-collision standard."
+    }
+   },
+   "semantic_acting": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 15,
+      "phase": "start",
+      "detail": "Caption 'Saya mencari bacaan tentang tempo kelompok kami,' begins exactly at the 15.0s cut, aligned with the headline 'Mencari bacaan tempo...' already on screen -- text and voice introduce the same idea together, not out of sync. (re-checked r14 against shot-3-{start,mid,end}.png; unchanged)"
+     },
+     {
+      "time": 16.1,
+      "phase": "mid",
+      "detail": "Red 'bingung memilih' (from=1.087, i.e. absolute 16.087s) lands as the sheet-pull settles, visually underscoring the search growing overwhelming; this and the metronome/staff/label cluster read as compatible reinforcing cues, not competing ideas."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 16.5,
+     "detail": "Matches the reference's practice of pairing a caption with a synchronized visual reveal."
+    }
+   },
+   "contact_continuity": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 16.5,
+      "phase": "mid",
+      "detail": "The sliding page-a sheet settles at (620,320) with over 150px clearance from the staff block's right edge (x1050) and from the headline text -- no overlap at any sampled frame. (re-checked r14 against shot-3-{start,mid,end}.png; unchanged)"
+     },
+     {
+      "time": 17.6,
+      "phase": "end",
+      "detail": "Metronome arm (period confirmed ~0.317s half-swing / ~1.58 Hz from this shot's own keyframes, e.g. t=0.272,0.589,0.906...) keeps a single, internally consistent tempo for this shot's whole 2.718s; unlike scene 1's instances its key array covers the shot, so it neither stalls at the shot's edges nor pops at a boundary."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 5,
+     "end": 6.5,
+     "detail": "Matches prior approved continuity for this beat."
+    }
+   },
+   "composition_evidence": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 17,
+      "phase": "mid",
+      "detail": "Four focal groups (stack+sheet left-centre, headline top-right, metronome mid-right, staff+label lower-right) stay inside frame bounds with visible gaps between each; nothing crops at the 1280x720 edges. (re-checked r14 against shot-3-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 18,
+     "detail": "Matches the reference's headline/prop/caption banded layout."
+    }
+   },
+   "typography_captions": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 17.2,
+      "phase": "mid",
+      "detail": "Three-tier text hierarchy holds: 46-60px black headline > 24px grey 'tempo kelompok kami' > 18px grey 'partitur latihan', with a clear blank gap between the latter two despite close y-values (568 vs 590); spoken caption at the bottom is a fourth, separate tier that does not collide with any of them. (re-checked r14 against shot-3-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0.5,
+     "end": 3,
+     "detail": "Matches the reference's clean multi-tier text hierarchy."
+    }
+   },
+   "timing_pacing": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 15.4,
+      "phase": "start",
+      "detail": "Within this 2.718s shot: sheet-pull completes by ~16.27s, red text lands at 16.09s, metronome ticks continuously throughout -- no static gap approaching the project's established pacing ceiling. (re-checked r14 against shot-3-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0,
+     "end": 3,
+     "detail": "Matches the reference's roughly-one-new-event-per-second cadence."
+    }
+   },
+   "sound": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 16,
+      "phase": "mid",
+      "detail": "Caption-matched voice segment (15-18.297s per output/preview.srt) plays under the music bed; spot-check in this shot's range sits in the same -20 to -24 dB band used elsewhere in the sample for dialogue. (re-checked r14 against shot-3-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0,
+     "end": 5,
+     "detail": "Matches the reference's dialogue loudness band."
+    }
+   }
+  },
+  "shot-4": {
+   "drawing_character": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 17.8,
+      "phase": "start",
+      "detail": "Vidka close-up (art/vidka-sigh.png, x380,y50,w400) with a single opaque page-b sheet at left (x120,y200,w200); confirmed on shot-4-start.png. (re-checked r14 against shot-4-{start,mid,end}.png; unchanged)"
+     },
+     {
+      "time": 18.7,
+      "phase": "mid",
+      "detail": "Pose swaps sigh->turn at relative 0.906s (abs 18.624s) then back turn->sigh at relative 1.903s (abs 19.621s) -- a brief head-turn bracketed by the sigh pose on both sides, consistent with a short reaction beat rather than a sustained new expression."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 19.5,
+     "end": 21.3,
+     "detail": "Matches the reference's single-held-pose-with-a-brief-variation standard for a reaction beat."
+    }
+   },
+   "semantic_acting": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 18.6,
+      "phase": "mid",
+      "detail": "The turn pose (18.624-19.621s) lines up with the caption boundary 'tetapi malah bingung memilih.' starting at 18.377s -- Vidka visibly reacts (turning) as the confused-admission line lands, a legible acting beat rather than an arbitrary pose change. (re-checked r14 against shot-4-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 12,
+     "end": 14.5,
+     "detail": "Matches the reference's practice of timing a pose change to a caption beat."
+    }
+   },
+   "contact_continuity": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 19,
+      "phase": "mid",
+      "detail": "No hand/prop contact is staged in this close-up (just the character and a static sheet at left); no continuity fault to find across the two pose swaps. (re-checked r14 against shot-4-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 12,
+     "end": 13,
+     "detail": "No regression versus the reference's equivalent reaction beat."
+    }
+   },
+   "composition_evidence": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 19,
+      "phase": "mid",
+      "detail": "Vidka centred-right, single sheet left, lower-right empty; balanced framing with margin on all sides, confirmed on shot-4-mid.png (19.067s). (re-checked r14 against shot-4-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 12,
+     "end": 13.5,
+     "detail": "Matches the reference's framing convention for a close reaction shot."
+    }
+   },
+   "typography_captions": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 20,
+      "phase": "end",
+      "detail": "Caption 'tetapi malah bingung memilih.' (18.377-21.043s) persists cleanly through this shot's end at 20.437s with no truncation or overlap with the next shot's content (which only starts at 20.437s). (re-checked r14 against shot-4-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 12,
+     "end": 13,
+     "detail": "Matches the reference's caption persistence across a shot boundary mid-sentence."
+    }
+   },
+   "timing_pacing": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 18.6,
+      "phase": "mid",
+      "detail": "Two pose changes (18.624s, 19.621s) within the shot's 2.719s keep it visually active throughout; no static stretch over the ceiling. (re-checked r14 against shot-4-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 5,
+     "end": 7,
+     "detail": "Matches the reference's pacing for a short reaction shot."
+    }
+   },
+   "sound": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 19,
+      "phase": "mid",
+      "detail": "Shot sits inside the 18.377-21.043s caption span; spot-checked level in the same -20 to -24 dB dialogue band as the rest of the sample. (re-checked r14 against shot-4-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0,
+     "end": 5,
+     "detail": "Matches the reference's full-file loudness character."
+    }
+   }
+  },
+  "shot-5": {
+   "drawing_character": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 20.5,
+      "phase": "start",
+      "detail": "Desk slab (x100,y416,w760), two opaque sheets (page-a/page-b at x440/560,y318), note-card 'Proposal Skripsi' (x118,y358), Vidka (turn pose) and Herry (listen pose) seated/standing either side of a notebook reading 'catatanmu' -- confirmed on shot-5-start.png. (re-checked r14 against shot-5-{start,mid,end}.png; unchanged)"
+     },
+     {
+      "time": 22.4,
+      "phase": "mid",
+      "detail": "Vidka swaps turn->listen at relative 1.45s (abs 21.887s) and Herry swaps listen->point at relative 0.544s (abs 20.981s); both swaps are clean with no size/position jump, confirmed on shot-5-mid.png (22.233s) which already shows Herry pointing and Vidka listening."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0.5,
+     "end": 3,
+     "detail": "Matches the reference's character/prop staging conventions for a two-hander desk scene."
+    }
+   },
+   "semantic_acting": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 20.98,
+      "phase": "start",
+      "detail": "Herry's pointer stroke (information-9) draws in 20.981-21.524s and the red circle/frame around 'catatanmu' (information-10) draws in 22.249-23.155s, in that order -- Herry points first, then the whole note gets boxed, a coherent 'look here, this is the key idea' acting sequence. (re-checked r14 against shot-5-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 19.5,
+     "end": 21.3,
+     "detail": "Matches the reference's pointer-then-emphasis sequencing."
+    }
+   },
+   "contact_continuity": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 23.2,
+      "phase": "end",
+      "detail": "By the shot's end both the pointer stroke and the red frame are complete and static; sheets and notebook remain at their fixed desk positions with no drift, confirmed on shot-5-end.png. (re-checked r14 against shot-5-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 5,
+     "end": 6.5,
+     "detail": "Matches prior approved continuity for this beat."
+    }
+   },
+   "composition_evidence": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 22.2,
+      "phase": "mid",
+      "detail": "Sheets left of Vidka, notebook centre-right, Herry at the right edge with clearance to the frame boundary; balanced staging confirmed on shot-5-mid.png. (re-checked r14 against shot-5-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0.5,
+     "end": 1,
+     "detail": "Matches the reference's balanced two-character staging."
+    }
+   },
+   "typography_captions": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 23.3,
+      "phase": "end",
+      "detail": "'catatanmu' label inside the completed red frame remains legible at 28px against the plain notebook background; the bottom caption 'Buka lagi catatanmu. Apa yang ingin kamu pahami?' (21.123-25.561s) does not overlap the desk scene above it. (re-checked r14 against shot-5-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 19.5,
+     "end": 21.3,
+     "detail": "Matches the reference's label/frame legibility standard."
+    }
+   },
+   "timing_pacing": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 21.5,
+      "phase": "start",
+      "detail": "Pointer (20.981-21.524s), pose swaps (20.981s/21.887s) and frame-draw (22.249-23.155s) are spaced across the shot's 3.624s with no static gap exceeding roughly 1s. (re-checked r14 against shot-5-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0,
+     "end": 3,
+     "detail": "Matches the reference's event cadence."
+    }
+   },
+   "sound": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 22,
+      "phase": "mid",
+      "detail": "Shot falls within the 21.123-25.561s caption span; spot-check level in the expected -20 to -21 dB dialogue band. (re-checked r14 against shot-5-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 5,
+     "end": 10,
+     "detail": "Matches prior approved loudness levels."
+    }
+   }
+  },
+  "shot-6": {
+   "drawing_character": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 24.2,
+      "phase": "start",
+      "detail": "Vidka now in the tidy pose, Herry still listening, same desk/notebook/sheets staging as shot-5 but with sheets re-tagged prop-11/prop-12 (same positions x440/560,y318) -- a continuity hold, not a reset; confirmed on shot-6-start.png. (re-checked r14 against shot-6-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 19.5,
+     "end": 21.3,
+     "detail": "Matches the reference's practice of holding staging across adjacent shots within one scene."
+    }
+   },
+   "semantic_acting": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 24.9,
+      "phase": "mid",
+      "detail": "No new business in this short 1.782s hold beyond the tidy pose itself -- reads as a brief settling beat after shot-5's pointer/frame business, appropriate for the caption 'Buka lagi catatanmu...' continuing to play (21.123-25.561s). (re-checked r14 against shot-6-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 17,
+     "end": 18.5,
+     "detail": "Matches the reference's brief settling holds between busier beats."
+    }
+   },
+   "contact_continuity": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 25,
+      "phase": "mid",
+      "detail": "'catatanmu' label and its red frame carry over unchanged from shot-5's end state; notebook and sheets stay at identical coordinates, confirmed matching shot-5-end.png and shot-6-start.png. (re-checked r14 against shot-6-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 17,
+     "end": 18.5,
+     "detail": "Matches the reference's seamless prop hand-off between adjacent shots."
+    }
+   },
+   "composition_evidence": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 25,
+      "phase": "mid",
+      "detail": "Same balanced three-zone layout as shot-5 (sheets/Vidka/Herry), unchanged and uncrowded. (re-checked r14 against shot-6-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 18,
+     "detail": "Matches the reference's layout continuity."
+    }
+   },
+   "typography_captions": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 25.5,
+      "phase": "end",
+      "detail": "'catatanmu' remains legible inside its frame through to the shot's end; the still-running caption 'Buka lagi catatanmu...' at the bottom does not overlap it. (re-checked r14 against shot-6-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 17,
+     "end": 18.5,
+     "detail": "Matches the reference's label legibility."
+    }
+   },
+   "timing_pacing": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 25,
+      "phase": "mid",
+      "detail": "This is a short 1.782s connective hold inside a still-playing caption span -- brief by design, not a dead stretch. (re-checked r14 against shot-6-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 18,
+     "detail": "Matches the reference's brief connective shots."
+    }
+   },
+   "sound": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 25.2,
+      "phase": "mid",
+      "detail": "Still inside the 21.123-25.561s caption span; level consistent with the rest of this dialogue line. (re-checked r14 against shot-6-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 21.3,
+     "detail": "Matches prior approved levels."
+    }
+   }
+  },
+  "shot-7": {
+   "drawing_character": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 26,
+      "phase": "start",
+      "detail": "Red 'catatan awal Vidka' label (x200,y36,size30) over a large notebook (x160,y70,w720), with a small vidka-think figure at right (x960,y290,w220); confirmed on shot-7-start.png. (re-checked r14 against shot-7-{start,mid,end}.png; unchanged)"
+     },
+     {
+      "time": 28.5,
+      "phase": "mid",
+      "detail": "vidka-think swaps to vidka-aha at shot-relative 2.613s (abs 28.456s), confirmed visually clean (no position jump) comparing frames just before/after that instant."
+     },
+     {
+      "time": 29.9,
+      "phase": "end",
+      "detail": "The aha portrait then grows via its own mv() keyframes from (x960,y290,w220) to (x949,y275,w242) over shot-relative 2.613-4.039s (abs 28.456-29.882s, a +10% width zoom); at full size the portrait occupies roughly x949-1191,y275-598, still with ~89px clearance to the right frame edge -- no clipping."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 19.5,
+     "end": 21.3,
+     "detail": "Matches the reference's notebook/pencil staging; the zoom on the aha portrait is additional motion assessed in full here and found clean."
+    }
+   },
+   "semantic_acting": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 26.5,
+      "phase": "mid",
+      "detail": "Pencil (to=1.663s, abs 27.506s) writes 'Bagaimana kelompok kami' (from=0.238s) then 'menjaga tempo?' (from=0.95s), with an underline drawing in afterward -- a legible writing beat, confirmed on shot-7-mid.png (27.9s) which shows the question complete and Vidka already in the thinking pose, pencil gone. (re-checked r14 against shot-7-{start,mid,end}.png; unchanged)"
+     },
+     {
+      "time": 28.5,
+      "phase": "mid",
+      "detail": "The think->aha pose swap plus the following push-in zoom reads as Vidka visibly realising the connection to the notebook question; the zoom direction (push toward her face) reinforces rather than contradicts the 'aha' beat and is subtle enough (10% over 1.43s) not to read as a jump-cut."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 12,
+     "end": 13.5,
+     "detail": "Matches the reference's writing/underline beat; the zoom is a compatible addition to the already-legible 'aha' acting beat."
+    }
+   },
+   "contact_continuity": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 27,
+      "phase": "mid",
+      "detail": "Pencil tip follows the lettering baseline through both lines of text before being removed at 27.506s; no floating-pencil or misaligned-stroke artifact. (re-checked r14 against shot-7-{start,mid,end}.png; unchanged)"
+     },
+     {
+      "time": 29,
+      "phase": "mid",
+      "detail": "Across the zoom (28.456-29.882s) the portrait's image-centre barely moves (computed centre x~1070 at both keyframes, y shifts under 1px) -- it is anchored on itself, not drifting toward the notebook text block at left, so no new occlusion is introduced."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 20,
+     "end": 21.3,
+     "detail": "Matches the reference's pencil-contact standard; the zoom introduces no continuity fault of its own."
+    }
+   },
+   "composition_evidence": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 27.5,
+      "phase": "mid",
+      "detail": "Question text occupies the upper third of the frame with the lower ~60% left blank except for Vidka at the right for scale -- confirmed on shot-7-mid.png, unchanged by the later zoom (which stays within x949-1191, clear of the text block at x160-880). (re-checked r14 against shot-7-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 18,
+     "detail": "Matches the reference's upper-third-text/lower-blank/right-figure composition."
+    }
+   },
+   "typography_captions": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 26.1,
+      "phase": "start",
+      "detail": "Red 'catatan awal Vidka' label at 30px is legible and clearly subordinate to the black 50px question text; no caption overlay runs during this silent writing beat. (re-checked r14 against shot-7-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 13,
+     "end": 13.5,
+     "detail": "Matches the reference's label hierarchy."
+    }
+   },
+   "timing_pacing": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 27.8,
+      "phase": "mid",
+      "detail": "Writing (complete ~27.27s), underline, pose-swap (28.456s) and zoom-complete (29.882s) all land inside this 4.157s hold with no rushed or dead moment, matching the project's established pacing for this exact beat. (re-checked r14 against shot-7-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 12,
+     "end": 14.5,
+     "detail": "Matches the reference's timing for an equivalent writing-then-reaction beat."
+    }
+   },
+   "sound": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 28,
+      "phase": "mid",
+      "detail": "Music-only under this wordless hold (the voice line ended at 25.561s and the next one starts at 30s); no sound cue accompanies the silent zoom, consistent with the rest of the sample's convention of silent visual effects. (re-checked r14 against shot-7-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 10,
+     "end": 15,
+     "detail": "Matches the reference's music-only connective beats."
+    }
+   }
+  },
+  "shot-8": {
+   "drawing_character": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 30.1,
+      "phase": "start",
+      "detail": "Laptop (x80,y60,w560) with label 'Pencarian literatur akademik' (x160,y26,size26) above it, search box with 'musik' typed in, Vidka (listen) and Ardipal (talk) either side; confirmed on shot-8-mid.png (31.4s). (re-checked r14 against shot-8-{start,mid,end}.png; unchanged)"
+     },
+     {
+      "time": 32,
+      "phase": "mid",
+      "detail": "Vidka listen->turn swaps at relative 1.975s (abs 31.975s) and Ardipal talk->listen swaps at the same instant -- a synchronized speaker-turn pose change, confirmed visually clean."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0.5,
+     "end": 3,
+     "detail": "Matches the reference's character/prop staging for a dialogue scene."
+    }
+   },
+   "semantic_acting": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 30.6,
+      "phase": "start",
+      "detail": "Three faint page-plain result thumbnails sit inside the laptop screen under the search box, with 'terlalu luas' (x200,y462,size40,red) appearing beneath -- visually dramatizes 'too broad a search result', matching the caption 'Apa kata kuncimu?' / 'Musik, Prof.' exchange. (re-checked r14 against shot-8-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0.5,
+     "end": 3,
+     "detail": "Matches the reference's practice of visually dramatizing the spoken idea."
+    }
+   },
+   "contact_continuity": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 31.5,
+      "phase": "mid",
+      "detail": "Laptop, search box and result thumbnails stay at fixed screen coordinates throughout; the only change is the two characters' pose swap at 31.975s, with no prop drift. (re-checked r14 against shot-8-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 5,
+     "end": 9.5,
+     "detail": "Matches the reference's prop stability during a dialogue beat."
+    }
+   },
+   "composition_evidence": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 31,
+      "phase": "mid",
+      "detail": "Laptop/label occupy the left half, the two characters the right half, with 'terlalu luas' sitting in the otherwise-empty lower-left -- balanced, uncrowded framing confirmed on shot-8-mid.png. (re-checked r14 against shot-8-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0.5,
+     "end": 3,
+     "detail": "Matches the reference's balanced layout."
+    }
+   },
+   "typography_captions": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 30.2,
+      "phase": "start",
+      "detail": "Grey 26px header label, blue 52px search term, red 40px 'terlalu luas' -- three distinct, legible tiers with no overlap; bottom captions ('Apa kata kuncimu?' then '«Musik», Prof.') sit clear of all of them. (re-checked r14 against shot-8-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0.5,
+     "end": 3,
+     "detail": "Matches the reference's text-tier legibility standard."
+    }
+   },
+   "timing_pacing": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 31.9,
+      "phase": "mid",
+      "detail": "The speaker-turn pose swap (31.975s) lands right at the caption boundary between 'Apa kata kuncimu?' (ends 31.977s) and '«Musik», Prof.' (starts 32.057s) -- precisely timed hand-off. (re-checked r14 against shot-8-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 5,
+     "end": 7,
+     "detail": "Matches the reference's precise speaker-turn timing."
+    }
+   },
+   "sound": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 31,
+      "phase": "mid",
+      "detail": "Falls within the 30-31.977s / 32.057-33.781s caption spans; spot-checked level in the expected -20 to -21 dB dialogue band, with a natural ~0.08s gap between speakers at the swap. (re-checked r14 against shot-8-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 10,
+     "end": 15,
+     "detail": "Matches prior approved levels."
+    }
+   }
+  },
+  "shot-9": {
+   "drawing_character": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 33,
+      "phase": "start",
+      "detail": "Zoomed search-box close-up (art/search-box.png now x160,y150,w960, much larger than shot-8's w420) with 'musik' struck through at shot start; the grey filter-chip line '\"musik\" · jurnal terindeks · 2020-2026' (x160,y70,size28) fades in at relative 1.128s (abs 33.949s). (re-checked r14 against shot-9-{start,mid,end}.png; unchanged)"
+     },
+     {
+      "time": 34.9,
+      "phase": "mid",
+      "detail": "Confirmed on shot-9-mid.png: 'siswa pemula / ansambel / koordinasi tempo' now fill the search box in sequence with a tracking cursor, and the filter-chip line sits above the box with a clear ~80px gap; the en dash in '2020-2026' renders as a clean glyph, not a missing-character box."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 18,
+     "detail": "Matches the reference's box/typing staging; the filter-chip line is additional content assessed here and found clean."
+    }
+   },
+   "semantic_acting": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 33.9,
+      "phase": "start",
+      "detail": "The filter-chip line appears at the same instant (relative 1.128s) that 'siswa pemula' replaces the struck-through 'musik' in the box -- it reads as a gloss on the narrowing-down action happening simultaneously, not a premature or unrelated addition, matching the caption 'Persempit: siswa pemula, ansambel, dan koordinasi tempo.' (33.861-37.306s). (re-checked r14 against shot-9-{start,mid,end}.png; unchanged)"
+     },
+     {
+      "time": 37.6,
+      "phase": "mid",
+      "detail": "English equivalents ('beginner students' etc, from relative 4.137s onward) appear under 'padanan bahasa Inggris:', matching the caption 'Coba juga padanan bahasa Inggris.' (37.386-40.903s, continuing past this shot's end)."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 18,
+     "detail": "Matches the reference's typing-beat semantics; the new filter-chip line is tied to the same narrowing action."
+    }
+   },
+   "contact_continuity": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 35.5,
+      "phase": "mid",
+      "detail": "Typed keywords stay inside the box bounds; the filter-chip line sits entirely above the box border (y70 vs box top y150) and never touches or is touched by any in-box element. (re-checked r14 against shot-9-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 16,
+     "detail": "Matches the reference's text-stays-in-bounds standard."
+    }
+   },
+   "composition_evidence": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 36,
+      "phase": "mid",
+      "detail": "Single-element focus (the enlarged search box) remains the frame's centre of attention, with the smaller filter-chip tier above it not competing for primacy. (re-checked r14 against shot-9-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 18,
+     "detail": "Matches the reference's single-focus-plus-small-secondary-tier layout."
+    }
+   },
+   "typography_captions": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 33.95,
+      "phase": "start",
+      "detail": "Filter-chip text at 28px grey is legible against the plain background; curly/straight quote marks around \"musik\" and the en dash in the date range both render as intended glyphs, not tofu boxes. (re-checked r14 against shot-9-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 18,
+     "detail": "Matches the reference's legibility bar for small secondary text."
+    }
+   },
+   "timing_pacing": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 36.5,
+      "phase": "mid",
+      "detail": "Six distinct typing/fade bursts occur across this 6.582s shot (filter-chip fade, three keyword swaps, two English-equivalent reveals partially extending past the shot boundary) -- no static span approaches the project's pacing ceiling. (re-checked r14 against shot-9-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 18,
+     "detail": "Matches the reference's steady beat-to-beat cadence."
+    }
+   },
+   "sound": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 35,
+      "phase": "mid",
+      "detail": "Falls within the 33.861-37.306s / 37.386-40.903s caption spans; level consistent with the rest of the sample's dialogue band. No audio cue accompanies the new filter-chip text. (re-checked r14 against shot-9-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 10,
+     "end": 15,
+     "detail": "Matches prior approved levels."
+    }
+   }
+  },
+  "shot-10": {
+   "drawing_character": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 39.6,
+      "phase": "start",
+      "detail": "'Tugas' task card (x120,y110,w820) with red 'Tugas' label, black instruction text 'Sebutkan dua kata kunci / topikmu.', vidka-think figure at right (x980,y290,w220); confirmed on shot-10-mid.png (42.2s) which already shows the yellow underline complete beneath the instruction and Vidka still thinking. (re-checked r14 against shot-10-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 19.5,
+     "end": 21.3,
+     "detail": "Matches the reference's card/figure layout."
+    }
+   },
+   "semantic_acting": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 42.8,
+      "phase": "mid",
+      "detail": "vidka-think swaps to vidka-nod at relative 3.358s (abs 42.761s), reading as Vidka accepting the task just given; underline under the instruction (id information-22) and a green check mark (information-23) complete around the same window, reinforcing the 'task understood' beat. (re-checked r14 against shot-10-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 19.5,
+     "end": 21.3,
+     "detail": "Matches the reference's underline-then-confirmation acting sequence."
+    }
+   },
+   "contact_continuity": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 43,
+      "phase": "mid",
+      "detail": "Card, text and the green check mark stay within the card's bounds; no overlap between the check mark and the card border at the sampled frame. (re-checked r14 against shot-10-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 20,
+     "end": 21.3,
+     "detail": "Matches the reference's prop-stays-in-bounds standard."
+    }
+   },
+   "composition_evidence": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 41,
+      "phase": "mid",
+      "detail": "Card occupies the left ~70% of the frame, Vidka at the right for scale, with clear margin on every side -- confirmed on shot-10-mid.png. (re-checked r14 against shot-10-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 19.5,
+     "end": 21.3,
+     "detail": "Matches the reference's card/figure balance."
+    }
+   },
+   "typography_captions": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 40,
+      "phase": "start",
+      "detail": "'Tugas' at 32px red bold sits above 50px black instruction text -- correct two-tier hierarchy, both legible against the card's pale yellow fill. (re-checked r14 against shot-10-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 19.5,
+     "end": 21.3,
+     "detail": "Matches the reference's card-text hierarchy."
+    }
+   },
+   "timing_pacing": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 42,
+      "phase": "mid",
+      "detail": "Underline-draw, pose swap (42.761s) and check-mark land across this 5.597s hold with no static span over roughly 1.5s. (re-checked r14 against shot-10-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 19,
+     "end": 21.3,
+     "detail": "Matches the reference's event cadence for a held instructional beat."
+    }
+   },
+   "sound": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 42.5,
+      "phase": "mid",
+      "detail": "This shot falls in the silent gap between the 37.386-40.903s and 45.0s captions; music-only bed at the expected level, no dropout. (re-checked r14 against shot-10-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 21.3,
+     "detail": "Matches the reference's music-only connective beats."
+    }
+   }
+  },
+  "shot-11": {
+   "drawing_character": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 45.2,
+      "phase": "start",
+      "detail": "Headline 'artikel terkenal' (black, 44px) over 'musisi profesional' (grey, 44px), a single page-a sheet on the desk, Vidka (turn pose) and Herry (listen pose); confirmed on shot-11-mid.png. (re-checked r14 against shot-11-{start,mid,end}.png; unchanged)"
+     },
+     {
+      "time": 47.3,
+      "phase": "mid",
+      "detail": "Herry's listen->nod swap at relative 2.24s (abs 47.24s) is clean, confirmed visually with no size/position jump."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0.5,
+     "end": 3,
+     "detail": "Matches the reference's character/headline staging."
+    }
+   },
+   "semantic_acting": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 45.3,
+      "phase": "start",
+      "detail": "Caption 'Artikel terkenal ini membahas musisi profesional.' (45-48.721s) starts exactly at the shot cut, aligned with the headline already on screen -- text and voice introduce the same fact together. (re-checked r14 against shot-11-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0.5,
+     "end": 3,
+     "detail": "Matches the reference's synchronized caption/visual introduction."
+    }
+   },
+   "contact_continuity": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 47.5,
+      "phase": "mid",
+      "detail": "Desk, page-a sheet and both characters stay fixed except for Herry's pose swap; no prop drift. (re-checked r14 against shot-11-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 5,
+     "end": 9.5,
+     "detail": "Matches the reference's prop stability."
+    }
+   },
+   "composition_evidence": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 46.5,
+      "phase": "mid",
+      "detail": "Headline upper-left, sheet centre-left, Vidka/Herry right -- same staging family reused from scene 2, balanced and uncrowded. (re-checked r14 against shot-11-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0.5,
+     "end": 3,
+     "detail": "Matches the reference's balanced staging."
+    }
+   },
+   "typography_captions": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 45.5,
+      "phase": "start",
+      "detail": "Black/grey two-tier headline hierarchy unchanged from earlier scenes' convention; bottom caption sits clear of the headline block. (re-checked r14 against shot-11-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 0.5,
+     "end": 3,
+     "detail": "Matches the reference's headline hierarchy."
+    }
+   },
+   "timing_pacing": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 47.2,
+      "phase": "mid",
+      "detail": "Single pose swap (47.24s) inside this 3.564s shot keeps it visually active; no static stretch over the ceiling. (re-checked r14 against shot-11-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 5,
+     "end": 7,
+     "detail": "Matches the reference's pacing for this beat."
+    }
+   },
+   "sound": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 46.5,
+      "phase": "mid",
+      "detail": "Falls within the 45-48.721s caption span; level consistent with the rest of the sample's dialogue band. (re-checked r14 against shot-11-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 10,
+     "end": 15,
+     "detail": "Matches prior approved levels."
+    }
+   }
+  },
+  "shot-12": {
+   "drawing_character": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 48.7,
+      "phase": "start",
+      "detail": "Two article sheets (page-a/page-b, x200/760,y50,w300) with 'Peserta: musisi profesional' / 'Peserta: siswa pemula' captions beneath; a yellow sticky note flies in from (60,40) to its resting spot (380,60) over relative t=0.407-1.324s (abs 48.971-49.888s), landing pinned on the left sheet's top-right corner. (re-checked r14 against shot-12-{start,mid,end}.png; unchanged)"
+     },
+     {
+      "time": 53,
+      "phase": "mid",
+      "detail": "A pink sticky note similarly flies from (1120,40) to (940,60) over relative t=3.259-4.175s (abs 51.823-52.739s), landing on the right sheet; both fly-ins are smooth with no snap, confirmed on shot-12-mid.png (51.867s) which shows the yellow note already landed and 'Berguna untuk konsep ini' underneath it."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 18,
+     "detail": "Matches the reference's prop fly-in-and-land convention."
+    }
+   },
+   "semantic_acting": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 49.9,
+      "phase": "mid",
+      "detail": "'KONSEP' label (from relative 1.426s, abs 49.99s) appears on the yellow note just after it lands, with the grey caption 'Berguna untuk konsep ini' (from the same instant) writing in beneath the left sheet -- caption and sticky-note label are synchronized. (re-checked r14 against shot-12-{start,mid,end}.png; unchanged)"
+     },
+     {
+      "time": 53.5,
+      "phase": "mid",
+      "detail": "'KONTEKS SISWA' label (from relative 4.277s, abs 52.841s) and 'Lebih dekat dengan konteks siswa' caption (same instant) similarly pair on the right side; confirmed on shot-12-end.png (55.166667s) with both captions and the right-side yellow underline (id information-27) complete."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 18,
+     "detail": "Matches the reference's label/caption pairing."
+    }
+   },
+   "contact_continuity": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 52,
+      "phase": "mid",
+      "detail": "New captions sit in the existing text column beneath each 'Peserta:' line, clear of both sticky notes (which stay pinned at the sheets' top corners) and the article artwork; no overlap at any sampled frame. (re-checked r14 against shot-12-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 18,
+     "detail": "Matches the reference's text-column placement standard."
+    }
+   },
+   "composition_evidence": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 51.9,
+      "phase": "mid",
+      "detail": "Two symmetric columns ('Peserta:' labels aligned at y462, secondary captions at y520 in both) -- legible and uncrowded, confirmed on shot-12-mid.png. (re-checked r14 against shot-12-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 18,
+     "detail": "Matches the reference's symmetric two-column layout."
+    }
+   },
+   "typography_captions": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 55,
+      "phase": "end",
+      "detail": "Both secondary captions fit on one line each at 28px with no truncation, confirmed on shot-12-end.png; distinct in size/colour from the 32px 'Peserta:' line above and from the bottom spoken-subtitle track. (re-checked r14 against shot-12-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 18,
+     "detail": "Matches the reference's text-tier legibility."
+    }
+   },
+   "timing_pacing": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 50.5,
+      "phase": "mid",
+      "detail": "Sticky-note fly-ins and caption reveals are staggered across this 6.619s shot (left pair ~49-50s, right pair ~51.8-52.8s) rather than landing all at once, keeping it visually active throughout. (re-checked r14 against shot-12-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 18,
+     "detail": "Matches the reference's staggered-reveal cadence."
+    }
+   },
+   "sound": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 49.5,
+      "phase": "mid",
+      "detail": "Falls within the 48.801-56.683s caption spans (per output/preview.srt); level consistent with the rest of the sample's dialogue band; the visual-only caption wording carries no accompanying sound cue of its own. (re-checked r14 against shot-12-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 21.3,
+     "detail": "Matches prior approved levels."
+    }
+   }
+  },
+  "shot-13": {
+   "drawing_character": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 55.2,
+      "phase": "start",
+      "detail": "New grey 'tinjauan pustaka' tag (x20,y20,size22) in the frame's literal top-left corner; both sticky notes and both highlighter pens are present but, at this exact instant, neither highlight band has been drawn yet (both pens rest un-swept) -- confirmed directly: the extracted frame at 55.2s is byte-identical (sha256 1113dc8c...) to output/preview-reference/shot-13-start.png, and shows bare 'Peserta:' lines with no yellow band under either. (re-checked r14 against shot-13-{start,mid,end}.png; unchanged)"
+     },
+     {
+      "time": 56.6,
+      "phase": "mid",
+      "detail": "The left highlight (id information-28) sweeps progress 0->1 over relative t=0.3-1.3s (abs 55.483-56.483s); confirmed via direct frame extraction (frames 1665/0.3s showing a just-starting dot, versus full sweep by 56.483s) that this is a genuine progressive reveal, not an instant pop."
+     },
+     {
+      "time": 59.9,
+      "phase": "end",
+      "detail": "The right highlight (information-30) sweeps over relative t=2.3-3.3s (abs 57.483-58.483s) and red 'Peserta' + its underline (from relative 3.4s, abs 58.583s) appear last; confirmed on shot-13-end.png (59.967s) showing both highlights complete and the red text/underline in place -- the full sequence (tag static from frame 0, then left sweep, then right sweep, then red emphasis) is legible and unhurried."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 8.5,
+     "end": 9.5,
+     "detail": "Matches the reference's pens-start-and-end-clear-of-text convention; the new corner tag occupies genuinely empty canvas, the same convention the reference uses for secondary labels."
+    }
+   },
+   "semantic_acting": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 56,
+      "phase": "mid",
+      "detail": "The left-then-right highlighter sweep order matches the two-column 'Peserta:' comparison already on screen, visually underscoring 'look at participants, one column then the other' -- a motivated reveal order, not arbitrary. (re-checked r14 against shot-13-{start,mid,end}.png; unchanged)"
+     },
+     {
+      "time": 58.7,
+      "phase": "end",
+      "detail": "The static 'tinjauan pustaka' tag carries no acting weight of its own (present from frame 0, no motion) -- a scene-level section header, consistent with 'catatan awal Vidka' in shot-7."
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 17,
+     "end": 18.5,
+     "detail": "Matches the reference's sweep-then-emphasis acting sequence."
+    }
+   },
+   "contact_continuity": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 57,
+      "phase": "mid",
+      "detail": "Pens start and end clear of the printed text; the 'tinjauan pustaka' tag does not move, resize or get touched by either highlighter sweep (sweeps occur at y482, tag at y20-42, well over 400px apart vertically). (re-checked r14 against shot-13-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 17,
+     "end": 18.5,
+     "detail": "Matches the reference's prop-stays-clear standard."
+    }
+   },
+   "composition_evidence": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 58,
+      "phase": "mid",
+      "detail": "Two-sheet, two-highlight, red 'Peserta' layout stays within frame bounds; the top-left tag adds a small section-header tier without crowding the two sheets (which start at x200/760,y50, well clear of the tag's x20-200ish,y20-42 footprint). (re-checked r14 against shot-13-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 18,
+     "detail": "Matches the reference's uncrowded layout."
+    }
+   },
+   "typography_captions": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 55.3,
+      "phase": "start",
+      "detail": "'tinjauan pustaka' at 22px grey is legible and smaller than every other text tier in the shot (consistent subordinate-header sizing), matching the sizing convention used for 'partitur latihan' in shot-3 and 'catatan awal Vidka' in shot-7. (re-checked r14 against shot-13-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 8.5,
+     "end": 9.5,
+     "detail": "Matches the reference's subordinate-label sizing convention."
+    }
+   },
+   "timing_pacing": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 57.8,
+      "phase": "mid",
+      "detail": "Left sweep (55.483-56.483s), right sweep (57.483-58.483s) and red emphasis (from 58.583s) are spaced across this shot with gaps under 1.3s between events -- active throughout, with a short rest after the voice line ends (~56.683s) before the next sweep, within the project's established tolerance. (re-checked r14 against shot-13-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 18,
+     "detail": "Matches the reference's event spacing."
+    }
+   },
+   "sound": {
+    "status": "pass",
+    "observations": [
+     {
+      "time": 59.5,
+      "phase": "end",
+      "detail": "Voice ends at 56.683s per output/preview.srt; this pass's full-file ebur128 re-measurement of output/preview.mp4 gives I=-20.9 LUFS, true peak -1.8 dBFS; the final 1s (59-60s) measures mean -23.2 dB / max -1.8 dB, i.e. the music bed is still present at the 60s preview cutoff rather than already faded to silence (the preview simply ends mid-scene at the 60s sample boundary, not at a natural fade point). (re-checked r14 against shot-13-{start,mid,end}.png; unchanged)"
+     }
+    ],
+    "comparison": {
+     "reference_id": "b1-ryan-v4",
+     "start": 15,
+     "end": 21.3,
+     "detail": "Matches the reference's loudness character; note the reference's own sample ends on a deliberate fade while this 60s preview cutoff lands mid-hold, which is expected for a sample window rather than a defect."
+    }
+   }
+  }
+ }
+}
