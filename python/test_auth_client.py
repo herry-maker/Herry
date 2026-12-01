@@ -182,6 +182,20 @@ class TestContextManager:
                 pass
         mock_close.assert_called_once()
 
+    def test_default_timeout_is_thirty_seconds(self):
+        client = AuthClient(base_url="http://api")
+        assert client.timeout == 30.0
+
+    def test_custom_timeout_is_applied(self):
+        client = AuthClient(base_url="http://api", timeout=10.0)
+        resp = _mock_response(200, {"token": "tok", "user": {"id": 1}})
+
+        with patch.object(client._session, "post", return_value=resp) as mock_post:
+            client.login("user@example.com", "pass")
+
+        _, kwargs = mock_post.call_args
+        assert kwargs.get("timeout") == 10.0
+
 
 # ---------------------------------------------------------------------------
 # AuthAPIError formatting

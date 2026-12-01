@@ -12,17 +12,17 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::prefix('api/music')->group(function () {
+Route::prefix('api/music')->middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     // Upload and transcribe PDF
     Route::post('/transcribe', [MusicTranscriptionController::class, 'uploadAndTranscribe']);
-    
+
     // List all transcriptions
     Route::get('/transcriptions', [MusicTranscriptionController::class, 'listTranscriptions']);
-    
+
     // Download a transcribed file
     Route::get('/download/{file}', [MusicTranscriptionController::class, 'downloadTranscription'])
         ->name('download-transcription');
-    
+
     // Delete a transcribed file
     Route::delete('/delete/{file}', [MusicTranscriptionController::class, 'deleteTranscription']);
 });

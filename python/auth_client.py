@@ -22,6 +22,7 @@ import requests
 @dataclass
 class AuthClient:
     base_url: str = field(default_factory=lambda: os.getenv("API_BASE_URL", "http://localhost:8000"))
+    timeout: float = field(default=30.0)
     _token: str | None = field(default=None, init=False, repr=False)
     _session: requests.Session = field(default_factory=requests.Session, init=False, repr=False)
 
@@ -172,7 +173,8 @@ class AuthClient:
         then calls this method with the Bearer token set via login/register.
         """
         self._require_token()
-        response = self._session.post(f"{self.base_url}{signed_url}" if signed_url.startswith("/") else signed_url)
+        url = f"{self.base_url}{signed_url}" if signed_url.startswith("/") else signed_url
+        response = self._session.post(url, timeout=self.timeout)
         return self._handle(response)
 
     # ------------------------------------------------------------------
@@ -180,19 +182,19 @@ class AuthClient:
     # ------------------------------------------------------------------
 
     def _get(self, path: str) -> dict[str, Any]:
-        response = self._session.get(f"{self.base_url}{path}")
+        response = self._session.get(f"{self.base_url}{path}", timeout=self.timeout)
         return self._handle(response)
 
     def _post(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
-        response = self._session.post(f"{self.base_url}{path}", json=payload)
+        response = self._session.post(f"{self.base_url}{path}", json=payload, timeout=self.timeout)
         return self._handle(response)
 
     def _put(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
-        response = self._session.put(f"{self.base_url}{path}", json=payload)
+        response = self._session.put(f"{self.base_url}{path}", json=payload, timeout=self.timeout)
         return self._handle(response)
 
     def _delete(self, path: str) -> dict[str, Any]:
-        response = self._session.delete(f"{self.base_url}{path}")
+        response = self._session.delete(f"{self.base_url}{path}", timeout=self.timeout)
         return self._handle(response)
 
     @staticmethod

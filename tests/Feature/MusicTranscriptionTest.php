@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -11,12 +12,21 @@ class MusicTranscriptionTest extends TestCase
 {
     use RefreshDatabase;
 
+    private string $token;
+
     protected function setUp(): void
     {
         parent::setUp();
-        
-        // Create storage directories for testing
+
         Storage::fake('local');
+
+        $user        = User::factory()->create();
+        $this->token = $user->createToken('test')->plainTextToken;
+    }
+
+    private function authHeaders(): array
+    {
+        return ['Authorization' => "Bearer {$this->token}"];
     }
 
     /**
@@ -30,7 +40,7 @@ class MusicTranscriptionTest extends TestCase
         $response = $this->postJson('/api/music/transcribe', [
             'pdf_file' => $file,
             'title' => 'Test Transcription',
-        ]);
+        ], $this->authHeaders());
 
         // Should return 201 if file is processed
         // Note: Without actual Python dependencies, this may fail
@@ -40,13 +50,22 @@ class MusicTranscriptionTest extends TestCase
     }
 
     /**
+     * Test that unauthenticated requests are rejected.
+     */
+    public function test_requires_authentication(): void
+    {
+        $this->postJson('/api/music/transcribe', [])->assertUnauthorized();
+        $this->getJson('/api/music/transcriptions')->assertUnauthorized();
+    }
+
+    /**
      * Test that PDF file is required.
      */
     public function test_pdf_file_is_required()
     {
         $response = $this->postJson('/api/music/transcribe', [
             'title' => 'Test Without File',
-        ]);
+        ], $this->authHeaders());
 
         $response->assertStatus(422);
         $response->assertJsonValidationErrors('pdf_file');
@@ -61,7 +80,7 @@ class MusicTranscriptionTest extends TestCase
 
         $response = $this->postJson('/api/music/transcribe', [
             'pdf_file' => $file,
-        ]);
+        ], $this->authHeaders());
 
         $response->assertStatus(422);
         $response->assertJsonValidationErrors('pdf_file');
@@ -80,7 +99,7 @@ class MusicTranscriptionTest extends TestCase
 
         $response = $this->postJson('/api/music/transcribe', [
             'pdf_file' => $file,
-        ]);
+        ], $this->authHeaders());
 
         $response->assertStatus(422);
         $response->assertJsonValidationErrors('pdf_file');
@@ -91,7 +110,7 @@ class MusicTranscriptionTest extends TestCase
      */
     public function test_list_transcriptions()
     {
-        $response = $this->getJson('/api/music/transcriptions');
+        $response = $this->getJson('/api/music/transcriptions', $this->authHeaders());
 
         $response->assertStatus(200);
         $response->assertJsonStructure([
@@ -118,7 +137,7 @@ class MusicTranscriptionTest extends TestCase
             'test content'
         );
 
-        $response = $this->getJson('/api/music/download/test_file.mscx');
+        $response = $this->getJson('/api/music/download/test_file.mscx', $this->authHeaders());
 
         // Should return the file or 404 (Storage::fake doesn't serve file downloads).
         $this->assertContains($response->getStatusCode(), [200, 404]);
@@ -130,7 +149,7 @@ class MusicTranscriptionTest extends TestCase
     public function test_directory_traversal_protection()
     {
         // Try to access files outside the transcriptions directory
-        $response = $this->getJson('/api/music/download/../../../.env');
+        $response = $this->getJson('/api/music/download/../../../.env', $this->authHeaders());
 
         $response->assertStatus(404);
     }
@@ -146,7 +165,7 @@ class MusicTranscriptionTest extends TestCase
             'test content'
         );
 
-        $response = $this->deleteJson('/api/music/delete/test_delete.mscx');
+        $response = $this->deleteJson('/api/music/delete/test_delete.mscx', [], $this->authHeaders());
 
         // Should return success message
         $this->assertContains($response->getStatusCode(), [200, 404]);
@@ -162,7 +181,7 @@ class MusicTranscriptionTest extends TestCase
         $response = $this->postJson('/api/music/transcribe', [
             'pdf_file' => $file,
             'output_format' => 'invalid_format',
-        ]);
+        ], $this->authHeaders());
 
         $response->assertStatus(422);
         $response->assertJsonValidationErrors('output_format');
@@ -179,7 +198,7 @@ class MusicTranscriptionTest extends TestCase
             $response = $this->postJson('/api/music/transcribe', [
                 'pdf_file' => $file,
                 'output_format' => $format,
-            ]);
+            ], $this->authHeaders());
 
             // Should not fail validation
             $this->assertNotEquals(422, $response->getStatusCode(), 
@@ -197,7 +216,7 @@ class MusicTranscriptionTest extends TestCase
         $response = $this->postJson('/api/music/transcribe', [
             'pdf_file' => $file,
             'title' => 'My Custom Title',
-        ]);
+        ], $this->authHeaders());
 
         $this->assertContains($response->getStatusCode(), [201, 422]); // Either success or subprocess error
     }
@@ -213,7 +232,7 @@ class MusicTranscriptionTest extends TestCase
         $response = $this->postJson('/api/music/transcribe', [
             'pdf_file' => $file,
             'title' => $longTitle,
-        ]);
+        ], $this->authHeaders());
 
         $response->assertStatus(422);
         $response->assertJsonValidationErrors('title');
@@ -232,7 +251,7 @@ class MusicTranscriptionTest extends TestCase
         $response = $this->postJson('/api/music/transcribe', [
             'pdf_file' => $file,
             'title' => 'Test',
-        ]);
+        ], $this->authHeaders());
 
         if ($response->status() === 201) {
             $response->assertJsonStructure([
@@ -255,7 +274,7 @@ class MusicTranscriptionTest extends TestCase
     public function test_error_response_structure()
     {
         // Send request without required file
-        $response = $this->postJson('/api/music/transcribe', []);
+        $response = $this->postJson('/api/music/transcribe', [], $this->authHeaders());
 
         $response->assertStatus(422);
         $response->assertJsonStructure([
