@@ -572,7 +572,7 @@ def cmd_assign(v: Vault, data_rel: str, code: str, line_no: int | None, match: s
     if log_progress:
         prog = os.path.join(v.root, v.settings["analysis"], "progress.json")
         data = json.load(open(prog, encoding="utf-8")) if os.path.isfile(prog) else {}
-        day = data.setdefault(dt.date.today().isoformat(), {}).setdefault("Code File", {})
+        day = data.setdefault(stamp.date().isoformat(), {}).setdefault("Code File", {})  # Quadro: local date of the action
         day["assign"] = day.get("assign", 0) + 1
         os.makedirs(os.path.dirname(prog), exist_ok=True)
         with open(prog, "w", encoding="utf-8") as fh:

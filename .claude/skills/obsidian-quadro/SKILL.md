@@ -22,7 +22,7 @@ This skill was checked against Quadro 1.30.0 (commit 80bb5a5, 2026-11-17; Obsidi
 ## Quick start for agents
 
 ```bash
-S=.claude/skills/obsidian-quadro/scripts/quadro_vault.py
+S=<this skill's folder>/scripts/quadro_vault.py   # e.g. .claude/skills/obsidian-quadro/scripts/quadro_vault.py from the repo root
 python3 -I $S scan  "<vault>"            # file types, code table, co-occurrence, extraction types (--json available)
 python3 -I $S check "<vault>"            # both sides of every link; exit 1 on errors, warnings allowed
 python3 -I $S export-csv "<vault>" --out /tmp/csv      # same layout as Quadro's own CSV export
@@ -31,6 +31,7 @@ python3 -I $S assign ... --write [--log-progress]       # write both sides exact
 ```
 
 Run `check` before and after any edit. `scan` counts only lines that end in a block ID, because a link without an ID is a mention (for example in an analysis note or a search query), not a coding.
+Report code frequencies from the data side (the `paragraphs` column). If the Code File embeds differ, say so: that is what Quadro's own "(Nx)" count shows, and the difference points to a one-sided coding.
 
 ## How Quadro decides what a file is
 
@@ -58,7 +59,7 @@ The clinic is far away and ==the bus takes two hours== each way. [[Access|Health
 ```
 
 - New block IDs have the form `^id-YYYY-MM-DD--HH-mm-ss` in local time. An existing ID at the end of the line is reused, so later codes go before it.
-- The link text follows Obsidian's "New link format" setting (`newLinkFormat` in `.obsidian/app.json`; the default is the shortest unique path). The alias is the full code and is **left out when it equals the link text**: `[[Trust]]`, but `[[Access|Health/Access]]`. Quadro forces wikilinks.
+- The link text follows Obsidian's "New link format" setting (`newLinkFormat` in `.obsidian/app.json`; the default is the shortest unique path). The alias is the full code; when it equals the link text Obsidian writes no alias, as in the example vault: `[[Trust]]`, but `[[Access|Health/Access]]`. Treat `[[Trust|Trust]]` (hand edits, other tools) as the same coding. Quadro forces wikilinks.
 - The alias is only a label. Quadro resolves the link path, so a label can go stale after a move without breaking anything.
 - A text selection is wrapped in `==highlight==`. This is visual only, because the unit of coding is always the whole paragraph.
 
@@ -101,7 +102,7 @@ extraction-source:
 { "2026-11-20": { "Code File": { "new": 3, "assign": 4 }, "Extraction File": { "new": 1 }, "Data File": { "read": 1 } } }
 ```
 
-Actions recorded:
+Quadro reads, increments and rewrites the whole file (2-space indent, no final newline) on each action, keyed by the **local** date of the action, so a minified file becomes indented after the next action. Actions recorded:
 - Code File: `new`, `assign`, `unassign`, `rename`, `merge`, `delete`.
 - Extraction File: `new`, `added paragraph`, `merge`, `delete`.
 - Data File: `read`, `delete`.
@@ -112,6 +113,7 @@ Actions recorded:
 
 - Six-digit IDs such as `^id-916559`, and `^id-240302-124012`.
 - `extraction-source` as a single string, not a list.
+- Links that repeat the link text as alias (`[[Trust|Trust]]`).
 - `extraction-date` with seconds.
 - `**Paragraph extracted from:** ![[...]]` on one line.
 - Extraction files without zero padding, and a type folder named differently from the files (`compatibility challenges/compatibility challenge 1.md`).
@@ -148,6 +150,7 @@ Preferred order for any change:
 - **Deleting a Code or Extraction File** through Obsidian's trash: Quadro intercepts `vault.trash` and removes every link to the file from all notes (body links only), then logs `delete`.
   - It matches links whose path equals the file's **basename** or its **full path with `.md`**. With the "absolute" or "relative" link format (`[[Codes/Trust]]`, `[[../Codes/Trust]]`), the links are **not removed**.
   - Deletion with Obsidian set to "Permanently delete" probably bypasses `vault.trash`. This is an inference from the hook point and has not been tested.
+  - Only the link text (and one following space) is removed. The block IDs stay on their lines, which is harmless. Quadro shows no confirmation of its own; Obsidian's "Confirm file deletion" setting still applies. The code description is lost with the file, so copy it to a memo first if it matters.
   - Run `check` afterwards: leftovers show as "unresolved link on coded line".
 - **Deleting a Data File** only logs `delete`. The embeds in Code Files and the `extraction-source` entries that point to it stay, and `check` reports them as "embed to missing file".
 - **Merging** (codes, or extractions of the same type):
@@ -155,7 +158,8 @@ Preferred order for any change:
   - Bodies are concatenated and frontmatter is merged: empty values are filled, lists are united, and conflicting scalars are kept and listed under "#### Properties that could be not be automatically merged". `merge-date` is set.
   - Links to the merged-away file are rewritten to `[[<basename>|<full code>]]`, whatever the link format, and that file is trashed.
   - Two codes with the same basename in different groups make these links ambiguous; `check` warns about duplicate code names.
-- **Renaming** a code is Obsidian's rename, so Obsidian updates the link paths (with "Automatically update internal links" on). Aliases keep the old label. A code is moved into a group by moving its file into a subfolder of `Codes/`.
+- **Renaming** a code ("Rename code" = Obsidian's edit-title command, logged as `rename`) is Obsidian's rename: Obsidian rewrites the links that change, or asks first, depending on "Automatically update internal links". Aliases keep the old label until edited.
+- **Grouping** a code (`Cost` → `Financial/Cost`) means moving the file into a subfolder of `Codes/` in Obsidian's file explorer. Quadro logs nothing for a move. With shortest links and a still-unique file name, the link text does not change at all.
 
 ## CSV export
 
