@@ -2,8 +2,9 @@
 """Read a QualCoder project (<name>.qda folder with data.qda SQLite) without QualCoder.
 
 Standard library only. READ-ONLY: the database is opened with SQLite's mode=ro, so this
-script cannot change a project. Matches the schema of QualCoder 4.0 (database v18,
-commit ece4747); older projects work as long as the tables used here exist.
+script cannot change a project. Matches the schemas of QualCoder 4.0 (database v17, tag 4.0)
+and the development branch (v18, commit ece4747); older projects work as long as the
+tables used here exist. "seltext matches" treats U+2029 (Qt paragraph separator) as "\n".
 
 Subcommands (PROJECT is the .qda folder or its data.qda file)
   info     PROJECT                         version, counts, coders, sources
@@ -12,6 +13,7 @@ Subcommands (PROJECT is the .qda folder or its data.qda file)
                                            coded text segments, text cut from fulltext by position
   overlap  PROJECT [--coder C] [--across-coders] [--json]
                                            code pairs whose text ranges overlap in the same source
+                                           (--across-coders adds pairs between coders, incl. same code)
   check    PROJECT [--json]                integrity problems; exit 1 if any error
 
 Positions: code_text.pos0/pos1 (also case_text, annotation) are Qt document positions,
@@ -137,6 +139,8 @@ def cmd_codes(con, coder: str | None, as_json: bool) -> int:
     codes = code_table(con)
     counts = defaultdict(lambda: defaultdict(Counter))  # cid -> coder -> Counter(kind)
     docs = defaultdict(set)
+    text_docs = defaultdict(set)
+    coder_docs = defaultdict(lambda: defaultdict(set))
     for kind, table, fcol in (("text", "code_text", "fid"), ("image", "code_image", "id"), ("av", "code_av", "id")):
         if not has_table(con, table):
             continue
@@ -145,22 +149,26 @@ def cmd_codes(con, coder: str | None, as_json: bool) -> int:
                 continue
             counts[r["cid"]][r["owner"]][kind] += 1
             docs[r["cid"]].add(r["fid"])
+            if kind == "text":
+                text_docs[r["cid"]].add(r["fid"])
+                coder_docs[r["cid"]][r["owner"]].add(r["fid"])
     rows = []
     for cid, c in sorted(codes.items(), key=lambda kv: (kv[1]["category"], kv[1]["name"].lower())):
-        per = {o: dict(k) for o, k in counts.get(cid, {}).items()}
+        per = {o: {**dict(k), "text_documents": len(coder_docs[cid][o])} for o, k in counts.get(cid, {}).items()}
         rows.append({**{k: c[k] for k in ("cid", "name", "category")},
                      "text": sum(k.get("text", 0) for k in per.values()),
                      "image": sum(k.get("image", 0) for k in per.values()),
                      "av": sum(k.get("av", 0) for k in per.values()),
-                     "sources": len(docs.get(cid, ())), "by_coder": per})
+                     "text_documents": len(text_docs.get(cid, ())), "all_sources": len(docs.get(cid, ())),
+                     "by_coder": per})
     if as_json:
         json.dump(rows, sys.stdout, indent=2, ensure_ascii=False)
         print()
         return 0
-    print(f"{'category':28} {'code':22} {'text':>5} {'image':>5} {'a/v':>4} {'sources':>7}  by coder (text)")
+    print(f"{'category':28} {'code':22} {'text':>5} {'docs':>4} {'image':>5} {'a/v':>4}  by coder: text segments/docs")
     for r in rows:
-        by = ", ".join(f"{o}={k.get('text', 0)}" for o, k in sorted(r["by_coder"].items()))
-        print(f"{r['category'][:28]:28} {r['name'][:22]:22} {r['text']:>5} {r['image']:>5} {r['av']:>4} {r['sources']:>7}  {by}")
+        by = ", ".join(f"{o}={k.get('text', 0)}/{k['text_documents']}" for o, k in sorted(r["by_coder"].items()) if k.get("text"))
+        print(f"{r['category'][:28]:28} {r['name'][:22]:22} {r['text']:>5} {r['text_documents']:>4} {r['image']:>5} {r['av']:>4}  {by}")
     return 0
 
 
@@ -191,8 +199,10 @@ def cmd_overlap(con, coder, as_json, across=False) -> int:
         by_src[s["fid"]].append(s)
     for fid, ss in by_src.items():
         for a, b in itertools.combinations(ss, 2):
-            if a["cid"] == b["cid"] or (not across and a["coder"] != b["coder"]):
+            if a["coder"] != b["coder"] and not across:
                 continue
+            if a["cid"] == b["cid"] and a["coder"] == b["coder"]:
+                continue  # same code, same coder: not a pair
             if a["pos0"] < b["pos1"] and b["pos0"] < a["pos1"]:
                 key = tuple(sorted((a["code"], b["code"])))
                 pairs[key] += 1
@@ -202,7 +212,8 @@ def cmd_overlap(con, coder, as_json, across=False) -> int:
         json.dump(rows, sys.stdout, indent=2, ensure_ascii=False)
         print()
     else:
-        scope = "pairs from different coders included" if across else "same coder only"
+        scope = ("pairs from different coders included; a code paired with itself = coders agree on that span"
+                 if across else "same coder only")
         print(f"Overlapping text codings (same source, ranges intersect, {scope}):")
         if not rows:
             print("  (none)")
@@ -252,7 +263,16 @@ def cmd_check(con, project: str, as_json: bool) -> int:
             for r in con.execute(f"select cid from {t}"):
                 if r["cid"] not in codes:
                     add("error", f"{t} row of a missing code", f"cid={r['cid']}")
+    for t in ("case_text", "annotation"):
+        if has_table(con, t):
+            for r in con.execute(f"select rowid, fid, pos0, pos1 from {t}"):
+                src = srcs.get(r["fid"])
+                if src is None or src["fulltext"] is None or r["pos0"] is None:
+                    continue
+                if not (0 <= r["pos0"] <= r["pos1"] <= qc_len(src["fulltext"])):
+                    add("error", f"{t} position out of range", f"rowid={r['rowid']}: [{r['pos0']}:{r['pos1']}] in {src['name']}")
     root = project if os.path.isdir(project) else os.path.dirname(project)
+    magic = {(".jpg", ".jpeg"): b"\xff\xd8\xff", (".png",): b"\x89PNG\r\n\x1a\n"}
     for s in srcs.values():
         mp = s["mediapath"]
         if not mp:
@@ -264,6 +284,14 @@ def cmd_check(con, project: str, as_json: bool) -> int:
                     add("warning", "original document file missing", f"{s['name']}: {mp} (text is still in the database)")
                 else:
                     add("error", "internal media file missing", f"{s['name']}: {mp}")
+            else:
+                full_path = os.path.join(root, rel)
+                for exts, sig in magic.items():
+                    if full_path.lower().endswith(exts):
+                        with open(full_path, "rb") as fh:
+                            head = fh.read(4096)
+                        if not head.startswith(sig) or os.path.getsize(full_path) < 100:
+                            add("warning", "image file looks invalid", f"{s['name']}: {mp} ({os.path.getsize(full_path)} bytes)")
         elif ":" in mp:  # linked file outside the project: docs:/abs/path, images:..., audio:..., video:...
             target = mp.split(":", 1)[1]
             if not os.path.exists(target):

@@ -53,6 +53,8 @@ claude mcp add --transport http qualcoder http://127.0.0.1:47363/mcp
 // The bridge also accepts --port N or --url URL. It exits with an error if QualCoder is not running.
 ```
 
+The Claude Desktop config file is `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS and `%APPDATA%\Claude\claude_desktop_config.json` on Windows. Restart Claude Desktop after editing it. The Windows `.exe` build of QualCoder may not provide a console Python for the bridge; a source install does.
+
 4. Call `project_get_status` first. It returns the project name, the active coder, `ai_permission_level`, `database_version` and the QualCoder version.
 
 **Who the writes belong to.** MCP writes are stored with owner `MCP: <client name>`, not the user's coder name. Through the stdio bridge that is always `MCP: qualcoder-mcp-stdio`. The user can therefore review, filter, compare or hide the agent's codings as a separate coder.
@@ -105,17 +107,17 @@ All objects are identified by integer IDs: `cid` (code), `catid` (category), `fi
   - In a document with such characters, an MCP coding placed after one is therefore shown shifted in the GUI. QualCoder's "Update coded seltext in documents with emojis" (Special functions) treats the positions as correct and would overwrite the right `seltext` with the shifted text.
   - This is inferred from the code and was not tested in a running GUI. Before coding a document through MCP, check it for characters above U+FFFF. If any precede the target text, warn the user and have them verify those codings, or replace the emoji with text before import.
   - `qualcoder_project.py check` flags the affected rows ("Python slicing would match").
-- **`seltext` can contain U+2029** (Qt's paragraph separator) where the document has a line break. Compare after replacing it with `\n`.
+- **`seltext` can contain U+2029** (Qt's paragraph separator) where the document has a line break, because the GUI stores `selectedText()` unchanged. Treat U+2029 and `\n` as equal when comparing; the script does, and reports such rows as matching.
 - **Locked database.** MCP writes retry for 8 s, then fail with "nothing was written … Do not retry until the user confirms". An open coding, report or graph window holds the lock; ask the user to close it.
 - **Private memo text.** Memo text from `#####` onwards is private: it is never sent to MCP clients, and memo updates keep it.
 - **Undo** (the AI chat panel's Undo button) covers MCP writes only within the session, and only if the AI runtime is loaded, which requires "Enable AI" (inferred from the code). Otherwise MCP changes can be undone only by hand or from a backup.
 - **Opening a project changes it.** Every open:
   - migrates older databases in place (it adds tables and columns; there is no refusal by version);
-  - deletes codings, case links, annotations and file attributes whose source is gone;
+  - deletes codings, case links, annotations and file attributes whose **source** is gone (codings of a deleted **code** are not removed and stay as orphans; `check` reports them);
   - clears dangling parents and breaks category/code cycles;
   - runs `VACUUM`.
   The backup (`<name>_BKUP_yyyymmdd_hh.qda` beside the project, `backup_on_open` default on, `backup_num` default 5) is taken **after** these steps. It is deleted on close if nothing else changed. For forensic work on a damaged project, copy the folder first and read the copy with the script, not with QualCoder.
-- **Version.** The 4.0 release writes `v17`; the development branch writes `v18` (adds `coded_links`). Check `project.databaseversion`.
+- **Version.** The 4.0 release writes `v17`; the development branch writes `v18` (adds `coded_links`). `project.databaseversion` is raised by migrations, but `project.about` keeps the version that **created** the project. So `about` 4.0 with `v18` means a 4.0 project later opened by a development build.
 - **Reports › Database queries runs arbitrary SQL on the live database.** DELETE and UPDATE are committed at once. Its built-in "CASE TEXT" query uses `substr(fulltext, pos0, …)`. SQLite's `substr` is 1-based, so each case text starts one character early: use `pos0 + 1`.
 
 ## Exchange, import and export (verified in the source)
@@ -197,8 +199,19 @@ python3 -I $S overlap  "<project>.qda" [--coder anna] [--across-coders] [--json]
 python3 -I $S check    "<project>.qda" [--json]                  # exit 1 on errors
 ```
 
-- `overlap` counts code pairs whose ranges intersect, within each coder by default. `--across-coders` adds pairs from different coders, which is inter-coder comparison, not co-occurrence.
-- `check` reports codings of missing codes or sources, out-of-range positions, `seltext` mismatches, missing categories or parent codes, missing internal media, unreachable linked files (as warnings) and SQLite integrity.
+- `codes` shows text segments and text documents per code, and segments/documents per coder; image and A/V codings are counted separately.
+- `overlap` counts code pairs whose ranges intersect, within each coder by default.
+  - `--across-coders` adds pairs from different coders, which is inter-coder comparison, not co-occurrence.
+  - A code paired with itself (`Transport + Transport`) means two coders coded overlapping spans with the same code.
+- `check` reports:
+  - codings of missing codes or sources;
+  - out-of-range coding, case-link and annotation positions;
+  - `seltext` mismatches;
+  - missing categories or parent codes;
+  - missing internal media, and JPEG/PNG files with an invalid signature;
+  - unreachable linked files and missing original documents (both as warnings);
+  - SQLite integrity.
+- Run the script as a script (`python3 -I path/to/qualcoder_project.py`), not as an imported module, so no `__pycache__` is written into the skill folder.
 - The CSV is UTF-8 with BOM, so Excel opens it correctly.
 
 ## Research ethics and method notes
