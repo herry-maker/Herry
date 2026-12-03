@@ -257,9 +257,13 @@ def cmd_check(con, project: str, as_json: bool) -> int:
         mp = s["mediapath"]
         if not mp:
             continue
-        if mp.startswith("/"):  # stored inside the project folder
-            if not os.path.exists(os.path.join(root, mp.lstrip("/"))):
-                add("error", "internal media file missing", f"{s['name']}: {mp}")
+        if mp.startswith("/"):  # stored inside the project folder; /docs/ means the documents/ folder
+            rel = "documents/" + mp[6:] if mp.startswith("/docs/") else mp.lstrip("/")
+            if not os.path.exists(os.path.join(root, rel)):
+                if mp.startswith("/docs/") and s["fulltext"] is not None:
+                    add("warning", "original document file missing", f"{s['name']}: {mp} (text is still in the database)")
+                else:
+                    add("error", "internal media file missing", f"{s['name']}: {mp}")
         elif ":" in mp:  # linked file outside the project: docs:/abs/path, images:..., audio:..., video:...
             target = mp.split(":", 1)[1]
             if not os.path.exists(target):

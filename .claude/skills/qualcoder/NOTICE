@@ -1,0 +1,17 @@
+qualcoder skill
+===============
+
+This skill documents QualCoder (https://github.com/ccbogel/QualCoder) by Colin Curtain,
+Kai Dröge, Justin Missaghieh--Poncet, Lorenzo Salomón and contributors, licensed under the
+GNU Lesser General Public License v3.0. Database schema, MCP tool names, settings keys,
+menu names and behaviour described in SKILL.md were read from the QualCoder source at the
+4.0 release (tag 4.0, commit b95e021) and the development branch (commit ece4747).
+No QualCoder code is redistributed here.
+
+scripts/qualcoder_project.py is an independent, read-only reader written for this skill.
+It is not part of QualCoder and is not endorsed by its authors. It implements its own
+UTF-16 position handling, equivalent in effect to QualCoder's helpers.doc_position_from_index.
+
+QualCoder citation (from its README):
+Curtain, C., Dröge, K., Missaghieh--Poncet, J., & Salomón, L. (2026). QualCoder 4.0
+[Computer software]. https://github.com/ccbogel/QualCoder/releases/tag/4.0
