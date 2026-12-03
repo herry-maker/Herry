@@ -1,0 +1,210 @@
+# KillerPDF 1.9.8 command-line help, as printed by `killerpdf help`.
+# Extracted from Features/Cli/CliRunner.cs (CliHelpText) at commit d9ae085, GPL-3.0 source.
+# Detailed redact usage (Features/Cli/CliRunner.Redact.cs) is appended at the end.
+
+KillerPDF <version> command line usage
+Existing --command forms stay compatible.
+
+  killerpdf <file.pdf>                                    open in the app
+  killerpdf version | -v                                print version
+  killerpdf help | -h | /?                              this text
+  killerpdf verify | /verify                            verify every installed payload file
+
+  killerpdf merge <out.pdf> <in1> <in2> ...        merge PDFs (and images) into one PDF
+  killerpdf extract-pages <in.pdf> <pages> <out.pdf>
+                                           pull pages into a new PDF (pages like 1-3,5,9-12)
+  killerpdf split <in.pdf> <outDir>                write one PDF per page
+                                           [--every <n>] fixed page count per part
+                                           [--parts <n>] equal parts
+                                           [--bookmarks <level>] a part per bookmark at that level
+                                           [--max-size <n[KB|MB]>] grow parts up to a size budget
+                                           [--name <template>] {name} {index} {first} {last} {title}
+                                           [--overwrite] replace existing parts, never the source
+  killerpdf optimize <in.pdf> <out.pdf> [--strip <list>] [--images <dpi>] [--jpeg-quality <n>]
+                                           [--invalidate-signatures] [--report] [--password <p>]
+                                           reduce file size, keeping any password protection;
+                                           --images resamples images drawn
+                                           above 1.5 times that resolution; strip takes any of metadata,
+                                           attachments, javascript, comments, thumbnails,
+                                           bookmarks, forms, xfa, openaction, layers;
+                                           a signed file or one with Reader usage rights is refused
+                                           unless --invalidate-signatures gives those up
+  killerpdf number-pages <in.pdf> <out.pdf> [--template <text>] [--pages <range>]
+                                           [--edge header|footer] [--align left|center|right]
+                                           [--number-format decimal|upper-roman|lower-roman|
+                                           upper-letters|lower-letters] [--font-size <n>]
+                                           tokens: {page} {pages} {label} {filename} {title}
+                                           {author} {date}
+  killerpdf bates <outDir> <in1.pdf> [in2.pdf ...] [--start <n>] [--digits <n>]
+                                           [--prefix <text>] [--suffix <text>] [--edge ...]
+                                           [--align ...] [--font-size <n>]
+                                           stamp one continuous Bates sequence across files
+  killerpdf booklet <in.pdf> <out.pdf> [--sheet <name|WxH>] [--margin <n>] [--gutter <n>]
+                                           [--creep <n>] [--binding long|short] [--marks]
+                                           two-up saddle-stitch imposition
+  killerpdf nup <in.pdf> <out.pdf> --grid <cols>x<rows> [--sheet <name|WxH>] [--margin <n>]
+                                           [--gutter <n>] [--marks]   place several pages per sheet
+  killerpdf auto-bookmarks <in.pdf> <out.pdf> [--min-size <pt>] [--depth <n>] [--pattern <regex>]
+                                           build an outline from detected headings; exit 3 when no headings are found
+  killerpdf preflight <in.pdf> [--profile general|attachments|print|<profile.json>]
+                                           [--json] [--password <p>]   exit 3 when findings
+  killerpdf accessibility <in.pdf> [--json]        report accessibility findings; exit 3 when found
+  killerpdf pdfua <in.pdf|folder> [more...] [--json]
+                                           check each file against the PDF/UA-1 Matterhorn checkpoints,
+                                           or the PDF/UA-2 rules when it declares part 2, and
+                                           summarize; exit 3 when any file fails or is partly checked
+  killerpdf attachments <in.pdf> [<outDir>] [--json] [--password <p>] [--overwrite]
+                                           list embedded files, or extract them to a folder
+  killerpdf decrypt <in.pdf> <out.pdf> [--password <p>]
+                                           remove encryption (lossless when possible); a PDF that
+                                           declares a limit takes the owner password
+  killerpdf to-image <in.pdf> <outDir> [--dpi <n>] [--format png|jpg] [--pages <range>] [--transparent] [--overwrite]
+                                           render pages to images (default 150 dpi, png;
+                                           background composites to white unless --transparent, png only)
+  killerpdf flatten <in.pdf> <out.pdf> [--dpi <n>] [--color-mode color|grayscale|black-white]
+                                           [--threshold <0-255>] [--compression lossless|jpeg]
+                                           [--jpeg-quality <1-100>] [--scanned-look all|tilt,paper,grain,soft-focus,shadow]
+                                           rasterize into an uneditable PDF, optionally looking scanned
+  killerpdf print <in.pdf> [--printer <name>] [--pages <range>] [--copies <n>]
+                                           [--duplex none|long|short] [--reverse]
+                                           print silently (default printer if none named)
+  --password <p> works on preflight, decrypt, to-image, flatten, print, ocr, scan-to-text, fix-orientation,
+                                           straighten, separations, attachments, export, comments, measurements,
+                                           recognize-fields, macro and batch-render;
+                                           other commands read a PDF that opens with no password. On a PDF with
+                                           limits, new PDFs and page images need printing and copying allowed,
+                                           text and data need copying allowed, an edit-forbidden PDF gives up
+                                           nothing, and the owner password lifts all of that
+  killerpdf scan <out.pdf> [--scanner <name>] [--show-settings]
+                                           scan through a TWAIN scanner into a PDF; --scan --list shows scanners
+  killerpdf ocr <in.pdf> <out.pdf> [--lang <code>] add an invisible searchable text layer (default eng;
+                                           other languages download on first use)
+  killerpdf scan-to-text <in.pdf> <out.pdf> [--lang <code>] [--review <folder>] [--keep-scanned <file>]
+                                           turn scanned pages into real text in a matching typeface;
+                                           --review writes each word as scanned beside it as text
+  killerpdf rotate-pages <in.pdf> <pages> <degrees> <out.pdf>
+                                           rotate selected pages by 90, 180, or 270 degrees
+  killerpdf delete-pages <in.pdf> <pages> <out.pdf> remove selected pages
+  killerpdf move-pages <in.pdf> <pages> <position> <out.pdf>
+                                           move pages before a one-based position
+  killerpdf insert-blank <in.pdf> <position> <out.pdf> [--width <pt>] [--height <pt>]
+                                           insert a blank page before a one-based position
+  killerpdf duplicate-page <in.pdf> <page> <out.pdf> duplicate one page
+  killerpdf reverse-pages <in.pdf> <out.pdf> [--pages <range>]
+                                           reverse the order of all or the selected pages
+  killerpdf fix-orientation <in.pdf> <out.pdf> [--pages <range>] [--lang <code>]
+                                           turn pages to read upright (OCR reads scans)
+  killerpdf straighten <in.pdf> <out.pdf> [--pages <range>]
+                                           level tilted scans that have no text layer
+  killerpdf divide-spreads <in.pdf> <out.pdf> [--pages <range>] [--direction vertical|horizontal]
+                                           [--position <0.1-0.9>]   split two-page spreads
+  killerpdf rasterize-region <in.pdf> <page> <left,bottom,right,top> <out.pdf> [--dpi <n>]
+                                           turn one box (points, unrotated page) into an image
+  killerpdf print-production <in.pdf> [--json]    page boxes, inks and output intents
+  killerpdf signatures <in.pdf> [--json]          each signature's signer, time, trust and changes
+  killerpdf layers <in.pdf> [--json]              list layers and their visibility and locks
+  killerpdf set-layer <in.pdf> <out.pdf> <layer|#object> [--name <new>] [--visible on|off] [--locked on|off]
+  killerpdf portfolio <in.pdf> [--json]           portfolio presentation, fields and folders
+  killerpdf portfolio-view <in.pdf> <out.pdf> (--view details|tile|hidden [--initial <name>] | --clear)
+  killerpdf add-attachment <in.pdf> <out.pdf> <file> [<file> ...] [--description <text>]
+                                           [--relationship data|source|alternative|supplement|unspecified]
+  killerpdf edit-attachment <in.pdf> <out.pdf> <name> [--rename <new>] [--description <text>]
+                                           [--mime <type>] [--relationship <name>] [--remove]
+  killerpdf comments <in.pdf> [--json] [--password <p>]
+                                           list review comments and their replies
+  killerpdf measurements <in.pdf> [--json | --csv] [--password <p>]
+                                           report the saved measurements
+  killerpdf separations <in.pdf> [<outDir>] [--pages <range>] [--dpi <n>] [--json] [--overwrite]
+                                           list inks, or write each page's plates as images
+  killerpdf compare-structure <original.pdf> <changed.pdf> [--json]
+                                           compare content, resources and geometry; exit 3 when they differ
+  killerpdf navigation-audit <in.pdf> [--json]    check links, bookmarks and destinations; exit 3 when found
+  killerpdf repair-links <in.pdf> <out.pdf> [--unsafe] [--unresolved]
+                                           remove unsafe or broken links (both by default)
+  killerpdf toc <in.pdf> <out.pdf> [--title <text>] [--depth <1-6>]
+                                           insert clickable contents pages built from the bookmarks
+  killerpdf page-labels <in.pdf> <out.pdf> <page:style[:prefix[:start]],...>
+                                           set page-label ranges, such as 1:lower-roman,5:decimal
+  killerpdf initial-view <in.pdf> <out.pdf> [--page <n>] [--zoom fit-page|fit-width|fit-height|actual|<percent>]
+                                           [--layout <name>] [--panel <name>] [--hide-toolbar on|off]
+                                           [--hide-menu on|off] [--hide-window-ui on|off] [--fit-window on|off]
+                                           [--center-window on|off] [--show-title on|off]
+  killerpdf redact <in.pdf> <out.pdf> [--text <phrase>] [--terms <file>] [--regex <pattern>]
+                                           [--find email,phone,ssn,card,iban] [--whole-pages <range>] [--marked]
+                                           [--match-case] [--fill <color>] [--overlay <text>] [--rasterize]
+                                           [--sanitize all|<list> | --no-sanitize] [--dry-run]   permanently remove content;
+                                           exit 3 and no output when pages could not be read
+  killerpdf protect <in.pdf> <out.pdf> [--user-password <p>] [--owner-password <p>] [--allow print,copy,edit]
+                                           [--recipients <cert.cer>,...] [--invalidate-signatures]   AES-256 copy
+  killerpdf sign <in.pdf> <out.pdf> (--pfx <file> [--pfx-password <p>] | --cert <thumbprint or name>)
+                                           [--reason <text>] [--location <text>] [--contact <text>]
+                                           [--timestamp] [--timestamp-server <url>] [--appearance <page>[:<corner>]]
+                                           [--appearance-text <text>] [--width <pt>] [--height <pt>] [--font-size <pt>]
+                                           add a digital signature, optionally timestamped and visible
+  killerpdf export <in.pdf> <out.docx|.xlsx|.pptx|.html|.md|.txt|.json|.epub> [--pages <range>] [--report] [--password <p>]
+                                           export to Office, web, text and EPUB formats
+  killerpdf convert-office <in.docx|.xlsx|.doc|.xls> <out.pdf>
+                                           convert a Word or Excel file to PDF
+  killerpdf convert-book <in.epub|in.djvu|in.djv> <out.pdf> [--paper a4|letter|legal]
+                                           [--width <mm> --height <mm>] [--margin <mm>] [--overwrite] [--json]
+                                           convert an EPUB or DjVu book to PDF (default A4, 15 mm margin);
+                                           paper, size and margin apply to EPUB only
+  killerpdf data-merge <template.pdf> <data.csv|.json|.xlsx> <outDir> [--name <file name>] [--flatten] [--overwrite]
+                                           fill one copy of the form per record
+  killerpdf replace-text <in.pdf> <out.pdf> <find> <replace> [--match-case] [--whole-word]
+                                           rewrite matching lines in their own fonts
+  killerpdf export-form-data <in.pdf> <out.fdf|.xfdf|.json> [--no-comments]
+  killerpdf import-form-data <in.pdf> <data.fdf|.xfdf> <out.pdf> [--flatten]
+  killerpdf recognize-fields <in.pdf> [<out.pdf>] [--json] [--password <p>]
+                                           find form fields; with an output, add the text fields and check boxes
+  killerpdf xfa-to-acroform <in.pdf> <out.pdf> [--flatten]   convert an XFA form to standard fields
+  killerpdf flatten-forms <in.pdf> <out.pdf>      turn form fields into page content
+  killerpdf set-metadata <in.pdf> <out.pdf> [--title <t>] [--author <a>] [--subject <s>] [--keywords <k>] [--creator <c>]
+                                           change document properties; fields not named stay as they are
+  killerpdf set-bookmarks <in.pdf> <out.pdf> <bookmarks.json> [--replace]
+                                           import bookmarks from a bookmark data file
+  killerpdf add-comment <in.pdf> <out.pdf> --page <n> --text <t> [--x <pt>] [--y <pt>] [--author <name>]
+  killerpdf delete-comments <in.pdf> <out.pdf> [--pages <range>]
+  killerpdf crop <in.pdf> <out.pdf> --box <x,y,w,h> [--pages <range>] [--media]   or --clear
+                                           crop pages in PDF points; --media resizes the page itself
+  killerpdf macro <in.pdf> <saved name | macro.json | starter:<name>> <out.pdf> [--lang <code>]
+                                           [--text <phrase>] [--terms <file>] [--rasterize] [--json] [--password <p>]
+                                           [--data <records.csv|.json|.xlsx>] records for Data Merge steps
+                                           run a macro; --macro --list shows the saved ones
+  killerpdf document-info <in.pdf>                 print document details as JSON
+  killerpdf search-text <in.pdf> <query>            print page hits as JSON; exit 3 when pages
+                                           could not be read (listed as unreadablePages)
+  killerpdf batch-resave <in> <out> [--log <f.csv>] [--quiet]
+                                           resave a file or tree through the standard
+                                           open/save pipeline (validation harness)
+  killerpdf batch-render <in> <outDir> [--size <px>] [--pages <n>] [--parallel <n>] [--log <f.csv>] [--quiet] [--password <p>]
+                                           render the first pages of a file or tree to PNG
+                                           with per-page timings (render benchmark)
+                                           --allow-incomplete also writes pages with omitted
+                                           content (release-gate comparisons)
+  --secrets-stdin                          read password, user-password, owner-password and
+                                           pfx-password from standard input as one JSON object
+                                           instead of the command line, where other programs can see them
+  --allow-incomplete                       keep a page whose content cannot be drawn exactly instead of
+                                           failing: to-image, flatten and print name it; batch-render
+                                           marks it INCOMPLETE and counts it, keeping its log row OK
+
+Exit codes: 0 success, 1 operation failed, 2 bad usage, 3 findings or nothing to do (where noted).
+Runs headless and works while the KillerPDF window is open.
+
+## redact, detailed usage
+
+Usage: KillerPDF.exe --redact <in.pdf> <out.pdf> [what] [how] [--dry-run]
+  what (any mix): --text <phrase>  --terms <file with one phrase per line>  --regex <pattern>
+                  --find email,phone,ssn,card,iban  --whole-pages <range>  --marked (marks saved in the file)
+                  [--match-case]
+  how:  [--fill <#RRGGBB or color name>] [--overlay <text>] [--rasterize]
+        [--sanitize all|comments,attachments,forms,layers,scripts,links,bookmarks | --no-sanitize]
+  Hidden information is removed by default, as --sanitize all; --sanitize picks what goes and
+  --no-sanitize keeps it all. Either way, the finished file is checked for every word found, in its
+  page text, bookmarks, destination names, form values and scripts, and nothing is saved if one remains.
+  --rasterize lets pages whose marked content cannot be removed on its own become images;
+  without it the command fails without saving output and lists the affected pages.
+  A search that could not read a page's text, form fields or comments exits 3 without saving
+  output and lists those pages, because a term there might be missed.
+  --dry-run lists what would be redacted.

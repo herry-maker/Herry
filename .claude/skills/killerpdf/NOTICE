@@ -1,0 +1,15 @@
+killerpdf skill
+
+SKILL.md and scripts/PngWriter.cs were written for this repository.
+PngWriter.cs is dedicated to the public domain (CC0).
+
+Third-party material, from KillerPDF (https://github.com/SteveTheKiller/KillerPDF),
+commit d9ae085f44ed0614e14c8e9ddea4550da505baca (version 1.9.8, 2026-11-28):
+
+  references/engine-docs/*.md  <- engine/docs/*.md and engine/README.md, unchanged.
+                                  KillerPDF.Engine is licensed under the Mozilla Public
+                                  License 2.0; see references/engine-docs/LICENSE-MPL-2.0.
+  references/cli-help.txt      <- the command-line usage text printed by `killerpdf help`,
+                                  extracted from Features/Cli/CliRunner.cs and
+                                  CliRunner.Redact.cs. The KillerPDF application is
+                                  licensed under GPL-3.0.
