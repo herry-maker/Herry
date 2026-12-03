@@ -1,0 +1,17 @@
+cli-anything skill
+
+SKILL.md and references/registry-snapshot.md were written for this repository.
+
+Everything else in this folder is copied unchanged from HKUDS/CLI-Anything
+(https://github.com/HKUDS/CLI-Anything), commit
+34f519533bc175d2fe287ab8316b0dd99bb9cc43 (2026-09-22), licensed under the
+Apache License 2.0 (see LICENSE):
+
+  references/HARNESS.md            <- cli-anything-plugin/HARNESS.md
+  references/commands/*.md         <- cli-anything-plugin/commands/
+  references/guides/*.md           <- cli-anything-plugin/guides/
+  references/docs/PREVIEW_PROTOCOL.md <- docs/PREVIEW_PROTOCOL.md
+  scripts/*.py                     <- cli-anything-plugin/
+  scripts/templates/SKILL.md.template <- cli-anything-plugin/templates/
+
+registry-snapshot.md is generated from that commit's registry.json.
