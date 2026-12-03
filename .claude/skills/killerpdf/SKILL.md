@@ -51,7 +51,7 @@ Open a **new** terminal afterwards. The installer writes `KillerPDF.cmd` into th
 | Page numbers | **One-based**, as ranges like `1-3,5,9-12`. |
 | JSON | `document-info` and `search-text` always print JSON. Report commands print JSON with `--json`: preflight, accessibility, pdfua, attachments, signatures, layers, portfolio, comments, measurements, separations, compare-structure, navigation-audit, print-production, recognize-fields, convert-book and macro. |
 | Passwords | `--password` works only on the commands listed in the help. Prefer `--secrets-stdin` with a JSON object on standard input, so passwords stay out of process listings. |
-| Output paths | The output may not be the input file; that is a usage error. `split`, `to-image`, `attachments`, `separations`, `convert-book` and `data-merge` refuse to replace existing files unless given `--overwrite`. |
+| Output paths | The output may not be the input file; that is a usage error. Single-file commands such as `ocr` and `redact` **replace an existing output** atomically. `split`, `to-image`, `attachments`, `separations`, `convert-book` and `data-merge` refuse to replace files unless given `--overwrite`. |
 | Console output | Text is written by attaching to the parent console. It can interleave with the prompt, and it is empty when there is no console, as in a scheduled task. **The exit code is the reliable signal.** |
 
 The full syntax of every command, with all options, is in `references/cli-help.txt`. Read the entry before using a command for the first time.
@@ -76,9 +76,11 @@ The full syntax of every command, with all options, is in `references/cli-help.t
 
 1. Run `ocr` first. Redaction then removes the invisible OCR words and paints over the covered image pixels.
 2. Check the exit code of every step. `redact` exits **3 without saving** when it could not read a page, and **1 without saving** when a page needs `--rasterize`. Pass `--rasterize` only after telling the user that those pages become images.
-3. Verify the result with `redact <out> <scratch> --find ... --dry-run`, which must print `Would redact 0 areas`. If no output was captured, report the file as unverified rather than clean.
+3. Verify the result with `redact <out> <scratch> --find ... --dry-run`. A dry run writes nothing, exits 0, and prints `Would redact <n> areas on <m> pages:`; a clean file gives `Would redact 0 areas`. If no output was captured, report the file as unverified rather than clean.
 
-Built-in patterns for `--find` are `email`, `phone`, `ssn`, `card` and `iban`. Hidden data such as comments, attachments, scripts and metadata is removed by default; `--no-sanitize` keeps it.
+Built-in patterns for `--find` are `email`, `phone`, `ssn`, `card` and `iban`.
+`ssn` matches only `123-45-6789` and `123 45 6789`; add `--regex` with your own pattern for bare nine-digit numbers.
+By default `redact` also strips comments, attachments, form fields, layers, scripts, links and bookmarks. Tell the user, and pass `--sanitize <list>` or `--no-sanitize` to keep some or all of them.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
@@ -90,20 +92,28 @@ function Invoke-KillerPdf {
     return $output
 }
 
-$in  = 'C:\Scans\In';  $out = 'C:\Scans\Clean';  $work = Join-Path $env:TEMP 'killerpdf-work'
+$in  = 'C:\Scans\In';  $out = 'C:\Scans\Clean'   # must be different folders
+$work = Join-Path ([IO.Path]::GetTempPath()) ('killerpdf-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Force -Path $out, $work | Out-Null
+$n = 0
 foreach ($pdf in Get-ChildItem -LiteralPath $in -Filter *.pdf -File) {
-    $ocr  = Join-Path $work $pdf.Name
+    $n++
+    $ocr  = Join-Path $work "ocr-$n.pdf"
     $dest = Join-Path $out  $pdf.Name
     Invoke-KillerPdf ocr $pdf.FullName $ocr --lang eng | Out-Null
     Invoke-KillerPdf redact $ocr $dest --find ssn,email | Out-Null
-    $check = Invoke-KillerPdf redact $dest (Join-Path $work 'check.pdf') --find ssn,email --dry-run
+    $check = Invoke-KillerPdf redact $dest (Join-Path $work "check-$n.pdf") --find ssn,email --dry-run
     if (-not ($check -match 'Would redact 0 areas')) {
         throw "Could not confirm a clean redaction of $($pdf.Name): matches remain or no output was captured"
     }
-    Remove-Item $ocr
+    Remove-Item -LiteralPath $ocr
 }
+Remove-Item -LiteralPath $work -Recurse -Force
 ```
+
+- **Run it from an interactive terminal.** In a scheduled task there is no console, so verification captures nothing and stops the script.
+- **On PowerShell 7.4 and later**, leave `$PSNativeCommandUseErrorActionPreference` at `$false`, so the function's own exit-code message is the one raised.
+- **File names reach the app through a `.cmd` wrapper.** Names containing `%`, `^`, `&` or `!` may be mangled; rename such files first.
 
 OCR finds only what it can read. A smudged number survives, so tell the user to spot-check the output.
 
@@ -116,9 +126,11 @@ OCR finds only what it can read. A smudged number survives, so tell the user to 
 
 ## Engine library (.NET 10, any OS)
 
+Install the .NET 10 SDK first, from a package manager or Microsoft's `dotnet-install.sh`.
+
 ```bash
-dotnet new console -n PdfTool && cd PdfTool
-dotnet add package KillerPdf.Engine
+dotnet new console -n PdfTool --framework net10.0 && cd PdfTool
+dotnet add package KillerPdf.Engine --version 1.9.8   # the version this skill was checked against
 ```
 
 It is pure managed C#, so no PDFium, Tesseract or Ghostscript is needed.
@@ -164,7 +176,9 @@ PngWriter.WriteBgra(args[1], page.Width, page.Height, page.Pixels.Span);
 return 0;
 ```
 
-Scanned pages print no text until OCR runs. The engine's OCR needs `.kpocr` model files in a folder you choose; see `references/engine-docs/ocr.md`.
+`PdfPageInformation.PhysicalWidth` and `PdfExtractedLine.Text` were checked against the 1.9.8 source; the bundled docs do not name them. `Width` and `Height` are in user-space units, which equal points unless the page sets a `UserUnit`.
+
+Scanned pages print no text until OCR runs. The engine's OCR needs `.kpocr` model files in a folder you choose, such as `eng.kpocr`. The library never downloads them, and the sources do not say where to obtain them; see `references/engine-docs/ocr.md`. For a one-off job, running the Windows CLI's `ocr` first is simpler.
 
 ### Engine reference
 
@@ -195,6 +209,7 @@ The redaction API never applies raster fallbacks silently. Pass only the pages a
 | Running the CLI on Linux | Use the engine; the CLI needs Windows. |
 | Calling `KillerPDF.App.exe` directly from a script | Call `killerpdf`, so the script waits and gets the exit code. |
 | Redacting a scan without OCR | Run `ocr` first, then verify with `--dry-run`. |
+| Assuming `--find ssn` catches every SSN | It needs dashes or spaces; add `--regex` for bare digits. |
 | Treating `redact` exit 0 as proof of removal | Exit 0 also means nothing matched; verify the output. |
 | Passing passwords on the command line in shared environments | Use `--secrets-stdin`. |
 | Mixing page bases | The CLI counts pages from 1, the engine from 0. |
