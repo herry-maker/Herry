@@ -635,4 +635,11 @@ class AuthTest extends TestCase
     {
         $this->deleteJson('/api/auth/tokens/1')->assertUnauthorized();
     }
+
+    public function test_unauthenticated_api_request_without_accept_header_returns_401_json(): void
+    {
+        $this->get('/api/auth/me')
+            ->assertUnauthorized()
+            ->assertHeader('Content-Type', 'application/json');
+    }
 }

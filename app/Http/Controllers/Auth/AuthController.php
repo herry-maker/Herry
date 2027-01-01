@@ -152,9 +152,9 @@ class AuthController extends Controller
         return response()->json(['tokens' => $tokens]);
     }
 
-    public function revokeToken(Request $request, int $tokenId): JsonResponse
+    public function revokeToken(Request $request, int $id): JsonResponse
     {
-        $deleted = $request->user()->tokens()->where('id', $tokenId)->delete();
+        $deleted = $request->user()->tokens()->where('id', $id)->delete();
 
         if (! $deleted) {
             return response()->json(['message' => 'Token not found.'], 404);
